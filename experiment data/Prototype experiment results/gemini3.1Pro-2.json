@@ -1,0 +1,90 @@
+{
+  "new_risks": [
+    {
+      "id": "NEW-01",
+      "description": "Testing bottleneck and incomplete coverage due to a massive combination matrix.",
+      "cause": "The task requires verifying the new date logic across 5 document types, 3 asset types (PL, NI, ĀB), XLS imports, and manual overrides, creating a very large number of test scenarios.",
+      "probability": {
+        "value": "High",
+        "comment": "In a standard SCRUM sprint, manually testing all combinations of documents, asset types, and edge-case dates is highly likely to exceed timebox limits or result in missed combinations."
+      },
+      "impact": {
+        "value": "Medium",
+        "comment": "If a specific combination (e.g., XLS import for Intangible Assets) is missed, it could lead to localized bugs, though the core logic might work for standard cases."
+      },
+      "priority": {
+        "value": "High",
+        "comment": "Must be addressed immediately during sprint planning to ensure QA has enough capacity and a clear strategy."
+      },
+      "mitigation": "Create a structured test matrix. Isolate the date calculation logic into a separate utility function and cover it with automated unit tests for all edge cases before manual UI/integration testing begins."
+    },
+    {
+      "id": "NEW-02",
+      "description": "Automated depreciation job (Darbu plānotājs) calculates incorrect depreciation for the final month.",
+      "cause": "The context documentation states that depreciation can be run via 'PL nolietojuma izveides automātiskais darbs'. Extending the 'Ekspluatācijā līdz' date by 1 day might shift the boundary of the final depreciation period, causing the automated job to include or exclude a month incorrectly.",
+      "probability": {
+        "value": "Medium",
+        "comment": "Date boundary changes frequently cause off-by-one errors in automated batch processing scripts that rely on strict greater-than/less-than comparisons."
+      },
+      "impact": {
+        "value": "High",
+        "comment": "Incorrect automated depreciation calculations would affect the financial ledger and require complex manual reversals."
+      },
+      "priority": {
+        "value": "High",
+        "comment": "Financial data integrity is critical. This dependency must be verified."
+      },
+      "mitigation": "Include the 'PL nolietojuma izveides automātiskais darbs' in the testing scope. Specifically test an asset in its final month of life to ensure the automated job calculates the final depreciation amount correctly with the new date."
+    },
+    {
+      "id": "NEW-03",
+      "description": "Leap year calculation error for February 29th.",
+      "cause": "The task provides examples for end-of-month (31.03, 30.04) but does not explicitly define the expected behavior for adding 1 year to February 29th (e.g., 29.02.2024 + 1 year).",
+      "probability": {
+        "value": "Medium",
+        "comment": "Standard date libraries sometimes default to March 1st instead of February 28th when adding a year to a leap day, depending on the implementation."
+      },
+      "impact": {
+        "value": "Medium",
+        "comment": "Would cause a 1-day discrepancy for assets acquired on leap days, violating the strict date logic required by the business."
+      },
+      "priority": {
+        "value": "Medium",
+        "comment": "Important for completeness, though it affects a small percentage of assets."
+      },
+      "mitigation": "Add an explicit acceptance criterion and unit test for leap years (e.g., 29.02.2024 + 1 year must equal 28.02.2025)."
+    }
+  ],
+  "updated_risks": [
+    {
+      "id": "R-07",
+      "status": "increased",
+      "reason": "The task description focuses entirely on new calculations but completely omits instructions on how to handle historical data. Opening, editing, or recalculating an existing asset card might inadvertently trigger the new logic and alter historical 'Ekspluatācijā līdz' dates."
+    },
+    {
+      "id": "R-08",
+      "status": "decreased",
+      "reason": "The task description explicitly provides concrete examples for edge cases (e.g., 31.03 + 1 month = 30.04), which removes ambiguity for the developers and provides direct test cases for QA."
+    },
+    {
+      "id": "R-06",
+      "status": "decreased",
+      "reason": "The requirement to preserve manual entry or empty states is explicitly stated in the task description ('Jāsaglabā iespējas datumu ievadīt manuāli vai atstāt tukšu'), ensuring it is a primary acceptance criterion rather than an overlooked edge case."
+    }
+  ],
+  "summary": {
+    "overall_risk_level": "High",
+    "key_concerns": [
+      "The change affects core financial date logic across the entire Fixed Assets module, including multiple document types, asset categories, and import mechanisms.",
+      "Lack of clarity regarding the treatment of historical data (whether existing dates should remain untouched or be migrated).",
+      "Potential downstream impact on automated depreciation jobs (Darbu plānotājs) due to the 1-day shift in the asset's end-of-life date.",
+      "High QA workload due to the massive combination matrix of document types, asset types, and edge-case dates."
+    ],
+    "recommendations": [
+      "Isolate the date calculation logic into a single, shared utility function and mandate 100% unit test coverage for this function (including leap years and end-of-month scenarios) before any UI integration.",
+      "Consult the Product Owner immediately to define the policy for historical data (e.g., should the system freeze old dates, or recalculate them upon next save?).",
+      "Create a strict QA test matrix to ensure no combination (e.g., XLS import for Intangible Assets) is missed.",
+      "Run a full cycle of the 'PL nolietojuma izveides automātiskais darbs' in a staging environment to verify that the 1-day extension does not break depreciation periods."
+    ]
+  }
+}

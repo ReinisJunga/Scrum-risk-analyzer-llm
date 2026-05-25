@@ -1,0 +1,88 @@
+{
+  "new_risks": [
+    {
+      "id": "R-11",
+      "description": "Kļūda datuma aprēķinā, ja nolietojuma norma nav izteikta laika vienībās (mēnešos vai gados)[cite: 164, 988].",
+      "cause": "Uzdevuma aprakstā definētā formula \"norma spēkā no + norma\" [cite: 988] pieņem, ka norma ir laiks. Tomēr sistēmas dokumentācija norāda, ka nolietojuma normas vienības var būt arī izstrādes vienības, % gadā, % mēnesī vai konstanta summa[cite: 164]. Pieskaitot šīs vērtības kā laiku, sistēma radīs neapstrādātu kļūdu vai saglabās absolūti nekorektu datumu.",
+      "probability": {
+        "value": "High",
+        "comment": "Tā kā šādas metodes ir dokumentētas kā sistēmas pamatfunkcionalitāte[cite: 164], pastāv liela varbūtība, ka klientu datubāzēs ir pamatlīdzekļi ar šādām normām."
+      },
+      "impact": {
+        "value": "High",
+        "comment": "Pamatlīdzekļa kartītes saglabāšanas kļūda (Crash) vai bojāti grāmatvedības dati, kas var bloķēt iegādes [cite: 406] vai nodošanas ekspluatācijā [cite: 732] dokumentu izpildi."
+      },
+      "priority": {
+        "value": "High",
+        "comment": "Prasa tūlītēju koda loģikas papildināšanu pirms tālākas izstrādes."
+      },
+      "mitigation": "Sazināties ar Produkta īpašnieku (Product Owner), lai definētu prasību izņēmuma gadījumiem. Kodā jāiestrādā pārbaude: ja nolietojuma normas vienība nav 'mēneši' vai 'gadi', lauka 'Ekspluatācijā līdz' datums vai nu netiek aprēķināts (atstāts tukšs), vai tiek pielietota cita specifiska loģika."
+    },
+    {
+      "id": "R-12",
+      "description": "Rekonstrukcijas aprēķins neapstrādā negatīvu kalpošanas laika izmaiņu[cite: 187, 988].",
+      "cause": "Dokumentācijā norādīts, ka pēc rekonstrukcijas PL kalpošanas laiks var gan palielināties, gan samazināties (piem., par 12 mēnešiem)[cite: 187]. Uzdevuma apraksta formula rekonstrukcijai paredz pieskaitīt \"atlikušo mēnešu izmaiņa\"[cite: 988], kas var būt negatīvs skaitlis, bet nav definēts, kā tas ietekmē datuma funkciju.",
+      "probability": {
+        "value": "Medium",
+        "comment": "Datuma atņemšana programmatūrā bieži prasa atsevišķu loģiku salīdzinājumā ar saskaitīšanu."
+      },
+      "impact": {
+        "value": "Medium",
+        "comment": "Nepareizi aprēķināts derīguma termiņš rekonstruētam pamatlīdzeklim, kas ietekmē tālāko nolietojuma uzskaiti."
+      },
+      "priority": {
+        "value": "Medium",
+        "comment": "Testēšanas un izstrādes fāzē vēl ir laiks šo scenāriju iekļaut."
+      },
+      "mitigation": "Programmētājam 2 jānodrošina, ka datuma aprēķina metode atbalsta mēnešu atņemšanu. Testētājam 1 jāpievieno testa scenārijs ar rekonstrukciju, kas samazina kalpošanas laiku[cite: 187]."
+    },
+    {
+      "id": "R-13",
+      "description": "Testēšanas resursu pārslodze un pudeles kakls (Bottleneck) testēšanas fāzē[cite: 977, 978, 979, 980, 981, 983, 985].",
+      "cause": "Esošajā risku reģistrā gandrīz visi mazināšanas pasākumi (R-03, R-04, R-05, R-06, R-08, R-09, R-10) ir deleģēti \"Testētājs 1\"[cite: 977, 978, 980, 981, 983, 985]. Ņemot vērā izmaiņu ietekmi uz pieciem dažādiem dokumentu tipiem [cite: 986] un neskaitāmiem robežgadījumiem, viena testētāja kapacitāte var tikt izsmelta.",
+      "probability": {
+        "value": "High",
+        "comment": "Testēšanas apjoms ir liels (manuālā ievade, xls imports, 5 dokumentu tipi, ĀB dokumenti)."
+      },
+      "impact": {
+        "value": "Medium",
+        "comment": "Sprinta mērķa nesasniegšana vai nepilnīga testēšana, izlaižot kļūdas produkcijā."
+      },
+      "priority": {
+        "value": "Medium",
+        "comment": "Jārisina Scrum komandas plānošanas ietvaros."
+      },
+      "mitigation": "Scrum komandai (Scrum Master) jāpārskata testēšanas uzdevumu sadalījums. Nepieciešamības gadījumā jāpiesaista papildu QA resurss vai izstrādātājam (Programmētājs 2) jāuzņemas daļa atbildības, rakstot automatizētos testus (Unit tests) kritiskajiem aprēķiniem."
+    }
+  ],
+  "updated_risks": [
+    {
+      "id": "R-01",
+      "status": "increased",
+      "reason": "Uzdevums ir pārcelts no 'Ready for Dev' uz 'In Progress'[cite: 986], tādējādi risks kļūst pilnībā aktuāls, jo reālā koda modifikācija ir sākusies. Kā arī atklāts, ka formula var izgāzties uz nesaderīgām mērvienībām[cite: 164, 988]."
+    },
+    {
+      "id": "R-04",
+      "status": "unchanged",
+      "reason": "Uzdevuma aprakstā joprojām ir norādīts \"Jāpārbauda vai importējot ar xls arī aizpildās Eksplutācijā līdz\"[cite: 986], kas nozīmē, ka izstrādātājam pašam jānoskaidro, kā integrēt jauno loģiku importā."
+    },
+    {
+      "id": "R-08",
+      "status": "increased",
+      "reason": "Uzdevuma aprakstā [cite: 989, 990] ir doti pāris piemēri (31.03 un 30.04), bet nav izsmeļoši aprakstīta loģika visiem 'Edge cases' (piemēram, garajiem gadiem), kas apstiprina R-08 aktuālo nepieciešamību stingrai robežvērtību testēšanai."
+    }
+  ],
+  "summary": {
+    "overall_risk_level": "High",
+    "key_concerns": [
+      "Uzdevuma biznesa loģika ir nepilnīga: tā pieņem, ka nolietojuma norma vienmēr ir laika vienība (mēneši vai gadi) [cite: 988], ignorējot sistēmas atbalstītās vienības, kā %, konstanta summa vai izstrādes vienības[cite: 164].",
+      "Nav aprakstīts, kā matemātiski apstrādāt rekonstrukciju, ja tās rezultātā kalpošanas laiks samazinās[cite: 187, 988].",
+      "Visa testēšanas atbildība ir koncentrēta uz vienu cilvēku (Testētājs 1), radot resursu ierobežojuma risku."
+    ],
+    "recommendations": [
+      "Nekavējoties iniciēt tehnisko diskusiju komandas ietvaros, iesaistot Produkta īpašnieku (PO), lai precizētu prasības izņēmuma normu vienībām (%, izstrāde).",
+      "Papildināt Acceptance Criteria Jira uzdevumā ar noteikumiem, kā rīkoties ar negatīvām mēnešu izmaiņām rekonstrukcijas dokumentos[cite: 187, 986].",
+      "Veikt Unit Test (automatizēto testu) seguma palielināšanu no izstrādātāja puses, lai samazinātu manuālās testēšanas slogu Testētājam 1."
+    ]
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "new_risks": [
+    {
+      "id": "NR-01",
+      "description": "Nepareiza Excel datu struktūra vai kolonnu nosaukumi izraisa datu ielādes kļūdas",
+      "cause": "Excel failā netiek ievēroti precīzi kolonnu nosaukumi vai obligātie lauki (piem., PLK_NR)",
+      "probability": {
+        "value": "High",
+        "comment": "Manual skaidri norāda, ka kolonnu nosaukumiem jābūt precīziem; lietotāju kļūdas šādās situācijās ir biežas"
+      },
+      "impact": {
+        "value": "High",
+        "comment": "Nepareizi dati var novest pie neveiksmīgas ielādes vai kļūdainiem pamatlīdzekļu dokumentiem, kas ietekmē finanšu uzskaiti"
+      },
+      "priority": {
+        "value": "High",
+        "comment": "Augsta varbūtība un augsta ietekme uz datu kvalitāti un biznesa procesiem"
+      },
+      "mitigation": "Sprintā ieviest validācijas slāni pirms ielādes (preview + kļūdu saraksts), kā arī sagatavot testu Excel veidnes un automātiskus validācijas testus"
+    },
+    {
+      "id": "NR-02",
+      "description": "Nepareizi identificēti pamatlīdzekļi pēc PLK_NR izraisa datu piesaistes kļūdas",
+      "cause": "PLK_NR tiek izmantots kā galvenais identifikators, bet dati var būt nepareizi vai neatbilst sistēmai",
+      "probability": {
+        "value": "Medium",
+        "comment": "Atkarīgs no datu kvalitātes, bet manuālajā ievadē bieži rodas neatbilstības"
+      },
+      "impact": {
+        "value": "High",
+        "comment": "Nepareiza kartīšu identificēšana var sabojāt finanšu un nolietojuma datus"
+      },
+      "priority": {
+        "value": "High",
+        "comment": "Augsta ietekme uz datu integritāti"
+      },
+      "mitigation": "Ieviest pre-validāciju pret esošajām kartītēm (lookup), bloķēt ielādi, ja PLK_NR nav atrasts"
+    },
+    {
+      "id": "NR-03",
+      "description": "Datu ielādes procesā tiek ģenerēti vairāki dokumenti, kas var radīt nekonsekventu sadalījumu",
+      "cause": "Automātiska sadalīšana pēc atbildīgā un rindu skaita parametriem",
+      "probability": {
+        "value": "Medium",
+        "comment": "Process ir deterministisks, bet var neatbilst biznesa gaidām"
+      },
+      "impact": {
+        "value": "Medium",
+        "comment": "Var radīt neskaidrību lietotājiem un sarežģīt auditu"
+      },
+      "priority": {
+        "value": "Medium",
+        "comment": "Ietekme vairāk uz lietojamību un pārskatāmību"
+      },
+      "mitigation": "Sprintā pievienot preview funkciju, kas parāda, kā dokumenti tiks sadalīti pirms apstrādes"
+    },
+    {
+      "id": "NR-04",
+      "description": "Kļūdaini dati netiek savlaicīgi identificēti, bet tikai pēc ielādes žurnālā",
+      "cause": "Validācija notiek pēc apstrādes, izmantojot žurnāla failu",
+      "probability": {
+        "value": "High",
+        "comment": "Manual apraksta, ka kļūdas tiek identificētas žurnālā pēc apstrādes :contentReference[oaicite:0]{index=0}"
+      },
+      "impact": {
+        "value": "Medium",
+        "comment": "Nepieciešama atkārtota ielāde, kas palēnina darbu un palielina kļūdu risku"
+      },
+      "priority": {
+        "value": "High",
+        "comment": "Augsta varbūtība un būtiska ietekme uz darba efektivitāti"
+      },
+      "mitigation": "Ieviest “fail-fast” validāciju pirms apstrādes un detalizētu kļūdu atgriešanu UI līmenī"
+    },
+    {
+      "id": "NR-05",
+      "description": "Atkarība no Excel failiem rada risku datu kvalitātei un manuālām kļūdām",
+      "cause": "Dati tiek ievadīti ārpus sistēmas (Excel), bez kontroles mehānismiem",
+      "probability": {
+        "value": "High",
+        "comment": "Excel ievade ir manuāla un nav kontrolēta"
+      },
+      "impact": {
+        "value": "Medium",
+        "comment": "Kļūdas var ietekmēt konkrētus dokumentus, bet parasti ir labojamas"
+      },
+      "priority": {
+        "value": "High",
+        "comment": "Augsta varbūtība + vidēja ietekme"
+      },
+      "mitigation": "Ieviest validācijas template (locked Excel + dropdowns) un automatizēt testu datu pārbaudi CI pipeline"
+    }
+  ],
+  "updated_risks": [
+    {
+      "id": "RR-EXCEL-DATA-QUALITY",
+      "status": "increased",
+      "reason": "Uzdevums tieši izmanto Excel datu ielādi, kas palielina risku saistībā ar datu kvalitāti un manuālām kļūdām"
+    },
+    {
+      "id": "RR-DATA-INTEGRITY",
+      "status": "increased",
+      "reason": "Automātiska dokumentu ģenerēšana no ārējiem datiem palielina datu integritātes risku"
+    }
+  ],
+  "summary": {
+    "overall_risk_level": "High",
+    "key_concerns": [
+      "Excel datu kvalitāte un validācija",
+      "Nepareiza pamatlīdzekļu identificēšana (PLK_NR)",
+      "Validācijas trūkums pirms datu ielādes",
+      "Automātiska dokumentu sadalīšana bez preview"
+    ],
+    "recommendations": [
+      "Ieviest validāciju pirms datu ielādes (ne tikai žurnālā pēc tam)",
+      "Izveidot UI preview pirms dokumentu ģenerēšanas",
+      "Automatizēt testu scenārijus ar dažādiem Excel datiem sprinta laikā",
+      "Definēt skaidrus acceptance criteria datu kvalitātei (Definition of Done)",
+      "Ierobežot kļūdainu datu ielādi ar striktām validācijas kļūdām, nevis brīdinājumiem"
+    ]
+  }
+}

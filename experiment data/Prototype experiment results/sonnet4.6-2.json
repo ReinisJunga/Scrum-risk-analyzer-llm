@@ -1,0 +1,144 @@
+{
+  "new_risks": [
+    {
+      "id": "R-11",
+      "description": "Jaunā aprēķina loģika (bez '-1 dienas') rada nekonsekvenci ar esošajiem PL, kuriem 'Ekspluatācijā līdz' datums jau ir aprēķināts pēc vecās loģikas",
+      "cause": "Pēc koda izmaiņas esošajās PL kartītēs saglabātais datums būs par 1 dienu mazāks nekā jaunā loģika aprēķinātu. Lietotāji vai atskaites var salīdzināt vecās un jaunās kartītes, iegūstot nekonsekventus rezultātus.",
+      "probability": {
+        "value": "High",
+        "comment": "Visas PL kartītes, kurām 'Ekspluatācijā līdz' tika aprēķināts pirms šīs izmaiņas, saturēs veco vērtību. Sistēmā var būt simtiem vai tūkstošiem šādu kartīšu."
+      },
+      "impact": {
+        "value": "High",
+        "comment": "Nolietojuma aprēķins, atskaites (Pamatlīdzekļu bilance, Nolietojuma aprēķini) un inventarizācijas dokumenti var uzrādīt atšķirīgus datus atkarībā no tā, vai kartīte izveidota pirms vai pēc izmaiņas. Finanšu pārskatos var rasties nekonsekvence."
+      },
+      "priority": {
+        "value": "High",
+        "comment": "Risks skar visas esošās PL kartītes ar aprēķinātu 'Ekspluatācijā līdz' datumu un var ietekmēt finanšu atskaites. Jārisina pirms izlaišanas, definējot skaidru migrācijas politiku."
+      },
+      "mitigation": "Produkta īpašniekam pirms izlaišanas jādefinē un jādokumentē politika: vai esošo kartīšu 'Ekspluatācijā līdz' datumi tiek pārrēķināti automātiski pēc upgrade, vai paliek nemainīti. Jāizveido release notes ar skaidrojumu lietotājiem. Testēšanā jāpārbauda upgrade scenārijs ar esošām kartītēm – vai datumi mainās vai nē atbilstoši definētajai politikai."
+    },
+    {
+      "id": "R-12",
+      "description": "Neeksistējoša datuma apstrāde mēneša beigu gadījumos (piem., 31.01. + 1 mēnesis = 31.02.) nav vienādi implementēta visiem 5 dokumentu pamatveidiem",
+      "cause": "Uzdevuma aprakstā norādīts, ka 31.03. + 1 mēnesis = 30.04. (neeksistējošs datums tiek noapaļots uz mēneša pēdējo dienu). Ja šī loģika nav centralizēta vienā funkcijā, bet implementēta atsevišķi katram dokumenta pamatveidam (NodEksp, PLIE, PLRE, PL ĀB, XLS imports), pastāv risks, ka dažos gadījumos noapaļošana nenotiek vai notiek atšķirīgi.",
+      "probability": {
+        "value": "Medium",
+        "comment": "Risks ir reāls, ja aprēķina funkcija nav vienota. Uzdevuma aprakstā minēts tikai viens piemērs (31.03.+1 mēn.=30.04.), bet nav skaidri norādīts, vai visiem pamatveidiem tiek izmantota viena un tā pati funkcija."
+      },
+      "impact": {
+        "value": "High",
+        "comment": "Neeksistējošs datums var izraisīt sistēmas kļūdu (crash) vai klusējoši saglabāt nepareizu datumu, kas ietekmē nolietojuma aprēķinu un finanšu atskaites. Īpaši kritiski gadījumi: 31.01.+1 mēn., 28./29.02.+1 mēn., 31.10.+1 mēn."
+      },
+      "priority": {
+        "value": "High",
+        "comment": "Kombinācija ar vidēju varbūtību un augstu ietekmi uz finanšu datiem nosaka augstu prioritāti. Jāpārbauda pirms merge."
+      },
+      "mitigation": "Programmētājam jānodrošina, ka datuma aprēķina loģika (ieskaitot neeksistējoša datuma noapaļošanu uz mēneša pēdējo dienu) ir implementēta vienā centralizētā funkcijā, ko izmanto visi 5 dokumentu pamatveidi un XLS imports. Testētājam jāpārbauda robežvērtības: 31.01.+1 mēn., 31.03.+1 mēn., 30.04.+1 mēn., 31.10.+1 mēn., 28.02.(bisestgads)+1 mēn., 29.02.(bisestgads)+1 mēn., 28.02.(ne-bisestgads)+1 mēn."
+    },
+    {
+      "id": "R-13",
+      "description": "PL ĀB iekļaušana ekspluatācijā – divas dokumenta info bloka kategorijas (ĀB rekonstrukcija un PL ĀB iekļaušana ekspluatācijā) var izmantot atšķirīgu aprēķina loģiku",
+      "cause": "Uzdevuma aprakstā norādīts, ka PL ĀB dokumentam ir divas kategorijas dokumenta info blokā. Nav skaidri definēts, vai ĀB rekonstrukcijas kategorija izmanto rekonstrukcijas loģiku (ar atlikušo mēnešu izmaiņu) vai standarta loģiku. Nepareiza loģikas piešķiršana kategorijai radīs nepareizu 'Ekspluatācijā līdz' datumu.",
+      "probability": {
+        "value": "Medium",
+        "comment": "Risks ir reāls, jo uzdevuma aprakstā šis punkts ir atzīmēts kā 'jāpārbauda', kas liecina par neskaidrību prasībās. Implementācijas laikā var tikt pieņemts nepareizs lēmums."
+      },
+      "impact": {
+        "value": "Medium",
+        "comment": "Ietekmē tikai ārpusbilances pamatlīdzekļu uzskaiti, kas ir šaurāks apjoms nekā bilances PL. Tomēr nepareizs datums ietekmē ĀB nolietojuma aprēķinu un atskaites."
+      },
+      "priority": {
+        "value": "Medium",
+        "comment": "Vidēja varbūtība un vidēja ietekme. Risks ir specifisks ĀB dokumentiem, kas ir mazāk izplatīti, taču jārisina testēšanas fāzē."
+      },
+      "mitigation": "Produkta īpašniekam pirms implementācijas jāprecizē un jādokumentē, kura aprēķina loģika (standarta vai rekonstrukcijas) attiecas uz katru no divām PL ĀB kategorijām. Testētājam jāizveido atsevišķi testpiemēri abām kategorijām un jāpārbauda, vai aprēķinātais datums atbilst gaidītajam."
+    },
+    {
+      "id": "R-14",
+      "description": "Nolietojuma aprēķins ar metodi 'Lineārā no atlikušās vērtības' var dot atšķirīgus rezultātus, ja 'Ekspluatācijā līdz' datums mainās par 1 dienu",
+      "cause": "Mainot 'Ekspluatācijā līdz' aprēķinu (noņemot '-1 dienu'), atlikušo mēnešu skaits nolietojuma aprēķinā var mainīties par 1 mēnesi gadījumos, kad datums krīt uz mēneša pēdējo dienu. Tas tieši ietekmē mēneša nolietojuma summu lineārās metodes gadījumā.",
+      "probability": {
+        "value": "Medium",
+        "comment": "Risks iestājas tikai gadījumos, kad 'Ekspluatācijā līdz' datums pēc jaunās loģikas sakrīt ar mēneša pēdējo dienu un nolietojuma aprēķins notiek tajā pašā mēnesī. Tas nav ikdienišķs scenārijs, bet iespējams."
+      },
+      "impact": {
+        "value": "High",
+        "comment": "Nepareizs atlikušo mēnešu skaits tieši ietekmē nolietojuma summu katrā mēnesī un kopējo nolietojuma summu PL kalpošanas laikā. Tas var radīt kļūdas finanšu grāmatvedībā un nodokļu aprēķinos."
+      },
+      "priority": {
+        "value": "High",
+        "comment": "Augsta ietekme uz finanšu aprēķiniem kombinācijā ar vidēju varbūtību nosaka augstu prioritāti. Risks ir tieši saistīts ar R-03 risku reģistrā, taču fokusēts uz konkrētu robežgadījumu."
+      },
+      "mitigation": "Testētājam jāizveido testpiemēri, kuros 'Ekspluatācijā līdz' datums pēc jaunās loģikas ir mēneša pēdējā diena (piem., norma spēkā no 31.03., norma 1 mēnesis → 'Ekspluatācijā līdz' 30.04.) un jāpārbauda, vai nolietojuma aprēķins ar lineāro metodi dod pareizu mēneša summu. Jāsalīdzina ar vecās loģikas rezultātiem."
+    }
+  ],
+  "updated_risks": [
+    {
+      "id": "R-01",
+      "status": "increased",
+      "reason": "Uzdevuma apraksts apstiprina, ka izmaiņa ir '-1 dienas' noņemšana no aprēķina. Tas ir precīzi definēts risks, taču uzdevuma aprakstā ir norādīti konkrēti piemēri (31.03.+1 mēn.=30.04.), kas atklāj papildu sarežģītību – neeksistējoša datuma apstrāde. Šī papildu sarežģītība palielina implementācijas kļūdas risku. Turklāt risks tagad ir apstiprināts kā aktīvs, jo implementācija ir uzsākta."
+    },
+    {
+      "id": "R-02",
+      "status": "increased",
+      "reason": "Uzdevuma apraksts precizē, ka rekonstrukcijas loģika ir 'norma spēkā no + norma + atlikušo mēnešu izmaiņa' (bez '-1 dienas'). Papildus tam atklājas, ka PL ĀB dokumentam ir divas kategorijas, no kurām viena ir 'ĀB rekonstrukcija' – nav skaidrs, vai tā izmanto rekonstrukcijas loģiku. Šī neskaidrība palielina risku."
+    },
+    {
+      "id": "R-03",
+      "status": "increased",
+      "reason": "Uzdevuma apraksts apstiprina, ka izmaiņa ietekmē 'Ekspluatācijā līdz' datumu, kas tieši ietekmē atlikušo mēnešu aprēķinu nolietojuma dokumentos. Risks ir apstiprināts kā aktīvs. Papildus tam jaunie riski R-11 un R-14 atklāj papildu dimensijas šim riskam."
+    },
+    {
+      "id": "R-04",
+      "status": "unchanged",
+      "reason": "Uzdevuma apraksts apstiprina, ka XLS imports jāpārbauda rekonstrukcijai (4. punkts). Risks paliek aktuāls ar tādu pašu novērtējumu – nav jaunu datu, kas mainītu tā varbūtību vai ietekmi."
+    },
+    {
+      "id": "R-05",
+      "status": "unchanged",
+      "reason": "Uzdevuma apraksts apstiprina, ka parametrs 'Ekspluatācijā datuma aizpilde PL iegādē' jāpārbauda, bet norāda, ka 'ietekmei nevajadzētu būt'. Risks paliek aktuāls testēšanas fāzē, bet tā varbūtība nav mainījusies."
+    },
+    {
+      "id": "R-06",
+      "status": "unchanged",
+      "reason": "Uzdevuma apraksts apstiprina prasību 'jāsaglabā iespēja datumu ievadīt manuāli vai atstāt tukšu'. Risks paliek aktuāls ar tādu pašu novērtējumu."
+    },
+    {
+      "id": "R-07",
+      "status": "increased",
+      "reason": "Uzdevuma apraksts nemin migrācijas politiku esošajiem datiem. Jaunais risks R-11 detalizē šo problēmu – esošās kartītes ar veco aprēķinu radīs nekonsekvenci. Risks ir kļuvis aktuālāks, jo implementācija ir uzsākta un migrācijas politika joprojām nav definēta."
+    },
+    {
+      "id": "R-08",
+      "status": "increased",
+      "reason": "Uzdevuma aprakstā ir norādīts konkrēts piemērs ar neeksistējošu datumu (31.03.+1 mēn.=30.04.), kas apstiprina riska aktualitāti. Tomēr aprakstā nav minēti visi robežgadījumi (29.02., 31.01., 31.10. u.c.), kas nozīmē, ka testēšanas apjoms ir lielāks nekā sākotnēji plānots. Jaunais risks R-12 papildina šo risku ar centralizētas funkcijas aspektu."
+    },
+    {
+      "id": "R-09",
+      "status": "increased",
+      "reason": "Uzdevuma apraksts apstiprina, ka PL ĀB dokumentam ir divas kategorijas info blokā ('ĀB rekonstrukcija' un 'PL ĀB iekļaušana ekspluatācijā'). Jaunais risks R-13 detalizē šo problēmu. Risks ir kļuvis sarežģītāks, jo nav skaidrs, kura loģika attiecas uz katru kategoriju."
+    },
+    {
+      "id": "R-10",
+      "status": "unchanged",
+      "reason": "Uzdevuma apraksts apstiprina, ka izmaiņa attiecas arī uz nemateriālo ieguldījumu kartītēm. Risks paliek aktuāls ar tādu pašu novērtējumu."
+    }
+  ],
+  "summary": {
+    "overall_risk_level": "High",
+    "key_concerns": [
+      "Esošo PL kartīšu datu nekonsekvence pēc upgrade (R-11, R-07) – nav definēta migrācijas politika, kas ir kritiska nepilnība pirms izlaišanas",
+      "Neeksistējoša datuma apstrāde (R-12, R-08) – centralizētas aprēķina funkcijas neesamība var radīt atšķirīgu uzvedību dažādos dokumentu pamatveidos",
+      "PL ĀB divu kategoriju loģikas neskaidrība (R-13, R-09) – nav definēts, kura aprēķina loģika attiecas uz 'ĀB rekonstrukcija' kategoriju",
+      "Nolietojuma aprēķina ietekme robežgadījumos (R-14, R-03) – 1 dienas izmaiņa var mainīt atlikušo mēnešu skaitu un tādējādi nolietojuma summu"
+    ],
+    "recommendations": [
+      "Produkta īpašniekam nekavējoties definēt migrācijas politiku esošajiem datiem (vai pārrēķināt vai saglabāt) un iekļaut to release notes pirms izlaišanas",
+      "Programmētājam nodrošināt, ka datuma aprēķina loģika (ieskaitot neeksistējoša datuma noapaļošanu) ir implementēta vienā centralizētā funkcijā, ko izmanto visi 5 dokumentu pamatveidi un XLS imports",
+      "Produkta īpašniekam pirms implementācijas precizēt, kura aprēķina loģika (standarta vai rekonstrukcijas) attiecas uz PL ĀB 'ĀB rekonstrukcija' kategoriju",
+      "Testētājam izveidot pilnu robežvērtību testpiemēru kopu: 31.01., 28.02.(bisestgads), 29.02.(bisestgads), 28.02.(ne-bisestgads), 31.03., 30.04., 31.10., 31.12. – katram no 5 dokumentu pamatveidiem",
+      "Testētājam iekļaut nolietojuma aprēķina pārbaudi ar lineāro metodi pēc 'Ekspluatācijā līdz' datuma maiņas, īpaši gadījumos, kad datums krīt uz mēneša pēdējo dienu"
+    ]
+  }
+}

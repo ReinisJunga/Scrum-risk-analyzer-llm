@@ -1,0 +1,163 @@
+{
+  "new_risks": [
+    {
+      "id": "R-11",
+      "description": "Noņemot '–1 diena' loģiku, nolietojuma aprēķins par pēdējo periodu var radīt dubultu nolietojumu vai nolietojumu par papildu dienu",
+      "cause": "Iepriekšējā loģika ar '–1 diena' bija saskaņota ar nolietojuma aprēķina perioda robežām. Jaunā loģika (bez '–1 diena') pabīda 'Ekspluatācijā līdz' datumu par vienu dienu uz priekšu, kas var izraisīt situāciju, kurā nolietojuma aprēķins iekļauj papildu periodu (mēnesi), jo datums tagad iekrīt nākamajā periodā.",
+      "probability": {
+        "value": "High",
+        "comment": "Izmaiņa tieši ietekmē datumu, no kura atkarīgs nolietojuma periodu skaits. Visas nolietojuma metodes (lineārā, degresīvā, vienmērīgā norakstīšana) izmanto 'Ekspluatācijā līdz' lauku periodu noteikšanai. Varbūtība augsta, jo loģikas maiņa ir universāla un skar visus dokumentu veidus."
+      },
+      "impact": {
+        "value": "High",
+        "comment": "Nepareizs nolietojuma periodu skaits tieši ietekmē finanšu atskaites, bilanci un nodokļu aprēķinus. Kļūdains nolietojums var radīt neatbilstību grāmatvedības standartiem un nodokļu deklarācijās."
+      },
+      "priority": {
+        "value": "High",
+        "comment": "Risks ir tieši saistīts ar uzdevuma kodolu — datuma aprēķina loģikas maiņu. Ja nolietojuma periodu skaits mainās, sekas ir finansiāli būtiskas un grūti atklājamas bez mērķtiecīgas testēšanas."
+      },
+      "mitigation": "Izveidot testpiemērus, kuros salīdzina nolietojuma periodu skaitu pirms un pēc loģikas maiņas. Pārbaudīt, vai nolietojuma dokumenta aprēķins (visām metodēm — lineārā, degresīvā, vienmērīgā norakstīšana, izstrāde, konstanta summa) ar jauno 'Ekspluatācijā līdz' datumu nerada papildu periodu. Iekļaut šo pārbaudi Sprint testēšanas plānā kā bloķējošu testu."
+    },
+    {
+      "id": "R-12",
+      "description": "Automātiskais darbs (PL nolietojuma izveides automātiskais darbs) var aprēķināt nolietojumu, balstoties uz jauno 'Ekspluatācijā līdz' datumu, radot nekonsekvenci ar manuāli izveidotiem dokumentiem",
+      "cause": "Darbu plānotājā konfigurētais automātiskais nolietojuma aprēķins izmanto PL kartītes datus, tostarp 'Ekspluatācijā līdz'. Ja automātiskais darbs tiek palaists periodā, kad daļa kartīšu jau ir atjaunotas ar jauno loģiku, bet citas vēl nav (piemēram, nav izpildīts rekonstrukcijas dokuments), var rasties neviendabīgi aprēķini.",
+      "probability": {
+        "value": "Medium",
+        "comment": "Risks aktuāls tikai pārejas periodā pēc versijas atjaunināšanas, kad daļa dokumentu ir izpildīti ar veco loģiku un daļa ar jauno. Tomēr automatizētie darbi darbojas bez lietotāja uzraudzības, kas palielina nepamanīšanas risku."
+      },
+      "impact": {
+        "value": "High",
+        "comment": "Automātiskais darbs var apstrādāt lielu skaitu PL kartīšu vienlaicīgi. Ja aprēķins ir nepareizs, kļūda tiek replicēta masveidā un to ir grūti atcelt, jo nolietojuma dokumenti var tikt izpildīti un grāmatoti automātiski."
+      },
+      "priority": {
+        "value": "High",
+        "comment": "Automātiskā darba kļūdas ietekme ir plaša (daudzi PL vienlaicīgi) un grūti reversējama. Jāpārbauda pirms izlaišanas."
+      },
+      "mitigation": "Pirms versijas izlaišanas pārbaudīt automātiskā darba darbību ar jauno loģiku testvidē. Definēt pārejas procedūru: vai automātiskais darbs jāaptur uz izlaišanas brīdi un jāpalaiž tikai pēc visu kartīšu pārrēķina. Dokumentēt, vai automātiskais darbs izmanto to pašu aprēķina funkciju, kas manuālais process."
+    },
+    {
+      "id": "R-13",
+      "description": "Nolietojuma grupas ar normas vienību 'mēneši' un 'gadi' var radīt atšķirīgus rezultātus robežgadījumos (mēneša beigu datumi)",
+      "cause": "Uzdevuma piemēros parādīts, ka 31.03 + 1 mēnesis = 30.04 (neeksistējoša datuma korekcija). Ja nolietojuma grupas norma ir izteikta gados (piemēram, 5 gadi = 60 mēneši), aprēķins 31.03 + 5 gadi = 31.03 (korekts), bet 31.03 + 60 mēneši var dot atšķirīgu rezultātu atkarībā no implementācijas (katrs mēnesis tiek pieskaitīts secīgi vai visi uzreiz).",
+      "probability": {
+        "value": "Medium",
+        "comment": "Risks ir atkarīgs no implementācijas detaļām — vai norma gados tiek konvertēta uz mēnešiem pirms aprēķina vai pieskaitīta kā gadi. Dokumentācijā norādīts, ka normas vienības var būt gan gadi, gan mēneši, gan % — dažādas vienības var izmantot dažādu aprēķina ceļu."
+      },
+      "impact": {
+        "value": "Medium",
+        "comment": "Datuma atšķirība var būt 1-2 dienas, kas parasti neietekmē nolietojuma periodu skaitu, bet robežgadījumos (mēneša pēdējā diena) var izraisīt papildu vai trūkstošu periodu."
+      },
+      "priority": {
+        "value": "Medium",
+        "comment": "Ietekme ir ierobežota uz robežgadījumiem, bet šie gadījumi ir reāli (mēneša beigu datumi ir bieži pamatlīdzekļu uzskaitē, piemēram, iegādes mēneša beigās)."
+      },
+      "mitigation": "Izveidot testpiemērus, kas salīdzina rezultātu, pieskaitot normu gados un ekvivalentu mēnešu skaitu (piemēram, 31.01 + 1 gads vs. 31.01 + 12 mēneši). Pārliecināties, ka aprēķina funkcija apstrādā abas normas vienības konsekventi. Iekļaut šos testus Sprint testēšanas plānā."
+    },
+    {
+      "id": "R-14",
+      "description": "Kontējumu shēmu un grāmatojumu nekonsekvence, ja 'Ekspluatācijā līdz' datuma maiņa ietekmē perioda noteikšanu grāmatošanas brīdī",
+      "cause": "Dokumentācijā norādīts, ka nolietojuma dokumentu grāmatošana izmanto kontējumu shēmas ar summu mainīgajiem. Ja 'Ekspluatācijā līdz' datuma maiņa izraisa nolietojuma summas izmaiņu pēdējā periodā, grāmatojums var nesaskanēt ar iepriekš grāmatotajiem periodiem.",
+      "probability": {
+        "value": "Low",
+        "comment": "Grāmatošana notiek pēc dokumenta izpildes, un summas tiek aprēķinātas dokumenta ietvaros. Risks ir aktuāls tikai tad, ja pēdējā perioda nolietojuma summa mainās salīdzinājumā ar iepriekšējo loģiku."
+      },
+      "impact": {
+        "value": "Medium",
+        "comment": "Nepareizs grāmatojums var radīt bilances nesakritību un prasīt manuālu korekciju virsgrāmatā."
+      },
+      "priority": {
+        "value": "Low",
+        "comment": "Varbūtība ir zema, jo grāmatošana ir atkarīga no dokumenta summas, nevis tieši no datuma. Tomēr ietekme ir pietiekami nozīmīga, lai to iekļautu testēšanas plānā."
+      },
+      "mitigation": "Testēt pilnu ciklu: PL kartītes izveide → iegāde → nolietojuma aprēķins → grāmatošana. Pārbaudīt, vai pēdējā perioda nolietojuma summa un grāmatojums ir korekts ar jauno 'Ekspluatācijā līdz' datumu."
+    },
+    {
+      "id": "R-15",
+      "description": "Atskaišu datu nekonsekvence — pamatlīdzekļu bilance un apgrozījuma atskaites var uzrādīt atšķirīgus datus pēc loģikas maiņas",
+      "cause": "Pamatlīdzekļu bilances un apgrozījuma atskaites izmanto PL kartīšu datus, tostarp 'Ekspluatācijā līdz'. Ja daļa kartīšu ir ar veco datumu (–1 diena) un daļa ar jauno, atskaites var uzrādīt nekonsekvenci, īpaši perioda robežās.",
+      "probability": {
+        "value": "Medium",
+        "comment": "Pārejas periodā pēc versijas atjaunināšanas būs kartītes ar abām loģikām. Atskaites, kas atlasa datus uz konkrētu datumu, var iekļaut vai izslēgt PL atkarībā no tā, vai 'Ekspluatācijā līdz' ir mainīts."
+      },
+      "impact": {
+        "value": "Medium",
+        "comment": "Atskaišu nekonsekvence var radīt neskaidrības grāmatvedībā un audita procesā, bet nav tieša finansiāla ietekme, ja pamatdati ir korekti."
+      },
+      "priority": {
+        "value": "Medium",
+        "comment": "Atskaišu korektums ir svarīgs audita un pārskatu kontekstā. Pārejas perioda nekonsekvence var radīt papildu darbu grāmatvedībai."
+      },
+      "mitigation": "Definēt pārejas stratēģiju: vai esošajām kartītēm 'Ekspluatācijā līdz' tiks pārrēķināts vai paliks nemainīts. Dokumentēt lēmumu un informēt lietotājus. Testēt atskaites (Pamatlīdzekļu bilance, Apgrozījums, Nolietojuma aprēķini) ar jauktiem datiem."
+    }
+  ],
+  "updated_risks": [
+    {
+      "id": "R-01",
+      "status": "increased",
+      "reason": "Uzdevums tieši apstiprina, ka '–1 diena' loģika tiek noņemta. Tas ir precīzi šī riska scenārijs. Risks kļūst aktuālāks, jo tagad ir skaidrs, ka implementācija notiks, un datuma aprēķina kļūdas varbūtība ir reāla. Uzdevumā sniegtie piemēri (31.03+1 mēn.=30.04, 30.04+1 mēn.=30.05) apstiprina robežgadījumu esamību, kas jātestē."
+    },
+    {
+      "id": "R-02",
+      "status": "increased",
+      "reason": "Uzdevums apstiprina, ka rekonstrukcijas loģika ir atšķirīga (norma spēkā no + norma + atlikušo mēnešu izmaiņa, bez '–1 diena'). Atlikušo mēnešu izmaiņas komponente padara aprēķinu sarežģītāku. Turklāt uzdevumā minēts, ka XLS imports jāpārbauda tieši rekonstrukcijai (4. punkts), kas norāda uz papildu sarežģītību."
+    },
+    {
+      "id": "R-03",
+      "status": "increased",
+      "reason": "Uzdevums apstiprina, ka 'Ekspluatācijā līdz' datuma loģika mainās, kas tieši ietekmē atlikušo mēnešu skaitu nolietojuma aprēķinā. Jaunais datums (bez '–1 diena') nozīmē, ka atlikušo mēnešu skaits var mainīties par 1, kas ietekmē lineāro un vienmērīgās norakstīšanas metodi. Risks kļūst aktuālāks, jo implementācija ir apstiprināta."
+    },
+    {
+      "id": "R-04",
+      "status": "unchanged",
+      "reason": "Uzdevuma 4. punkts tieši norāda: 'Jāpārbauda vai importējot ar xls arī aizpildās Ekspluatācijā līdz (iespējams rekonstrukcijai)'. Risks paliek tādā pašā līmenī — tas jau bija identificēts un uzdevums to apstiprina kā testēšanas prasību, bet nemazina un nepalielina riska varbūtību."
+    },
+    {
+      "id": "R-05",
+      "status": "unchanged",
+      "reason": "Uzdevums tieši norāda: 'Jāņem vērā, ka ir kontroles un vides parametrs Ekspl. Datuma aizpilde PL iegādē... Ietekmei nevajadzētu būt, bet testējot jāpārbauda.' Uzdevuma autors pats norāda, ka ietekme nav gaidāma, bet pārbaude ir nepieciešama. Riska līmenis nemainās."
+    },
+    {
+      "id": "R-06",
+      "status": "unchanged",
+      "reason": "Uzdevums apstiprina prasību: 'Jāsaglabā iespējas datumu ievadīt manuāli vai atstāt tukšu.' Risks paliek aktuāls — implementācijai jānodrošina, ka manuāli ievadīts datums netiek pārrakstīts. Riska līmenis nemainās, jo prasība ir skaidri definēta."
+    },
+    {
+      "id": "R-07",
+      "status": "increased",
+      "reason": "Uzdevums nemina pārejas stratēģiju esošajiem datiem. Nav skaidrs, vai pēc versijas atjaunināšanas esošajām PL kartītēm 'Ekspluatācijā līdz' tiks pārrēķināts vai paliks ar veco vērtību (ar '–1 diena'). Šī neskaidrība palielina risku, ka pēc upgrade būs nekonsekvence starp vecajiem un jaunajiem datiem."
+    },
+    {
+      "id": "R-08",
+      "status": "increased",
+      "reason": "Uzdevumā sniegtie piemēri tieši apstiprina robežgadījumu esamību: 31.03+1 mēn.=30.04 (neeksistējoša datuma korekcija). Tomēr uzdevumā nav minēti visi robežgadījumi (29.02. bisestgadā/ne-bisestgadā, 31.12.+1 mēn.). Risks palielinās, jo tagad ir skaidrs, ka implementācijai jāapstrādā šie gadījumi, bet ne visi ir dokumentēti."
+    },
+    {
+      "id": "R-09",
+      "status": "unchanged",
+      "reason": "Uzdevuma 5. punkts apstiprina abas ĀB kategorijas: 'ĀB rekonstrukcija un PL ĀB iekļaušana ekspluatācijā'. Risks paliek tādā pašā līmenī — abas kategorijas ir identificētas, bet testēšana vēl nav veikta."
+    },
+    {
+      "id": "R-10",
+      "status": "unchanged",
+      "reason": "Uzdevums tieši norāda: 'Aprēķins attiecas uz Pamatlīdzekļu kartītēm, Nemateriālajiem ieguldījumu kartītēm, PL ārpusbilances kartītēm.' NI kartītes ir iekļautas uzdevuma tvērumā. Risks paliek aktuāls — jānodrošina, ka testēšana aptver arī NI kartītes."
+    }
+  ],
+  "summary": {
+    "overall_risk_level": "High",
+    "key_concerns": [
+      "Datuma aprēķina loģikas maiņa (noņemot '–1 diena') tieši ietekmē nolietojuma periodu skaitu, kas var radīt finansiāli būtiskas kļūdas nolietojuma aprēķinos visām metodēm (R-01, R-03, R-11)",
+      "Rekonstrukcijas dokumenta sarežģītākā loģika (ar atlikušo mēnešu izmaiņu) palielina kļūdas risku, īpaši kombinācijā ar XLS importu (R-02, R-04)",
+      "Nav definēta pārejas stratēģija esošajiem datiem pēc versijas atjaunināšanas — risks, ka vēsturiskie dati un jaunie dati būs nekonsekventi (R-07, R-15)",
+      "Robežgadījumu apstrāde (mēneša beigu datumi, bisestgads) nav pilnībā dokumentēta uzdevumā — tikai daļa piemēru ir sniegti (R-08, R-13)",
+      "Automātiskais nolietojuma darbs var masveidā replicēt kļūdainu aprēķinu bez lietotāja uzraudzības (R-12)"
+    ],
+    "recommendations": [
+      "Izveidot visaptverošu testpiemēru kopu, kas ietver: visus 5 dokumentu pamatveidus (NodEksp, PLIE, PLRE, XLS imports, PL ĀB), visas nolietojuma metodes (lineārā, degresīvā, vienmērīgā norakstīšana, izstrāde, konstanta summa), robežgadījumus (31.01, 28/29.02, 30.04, 31.12), un abas normas vienības (mēneši un gadi)",
+      "Definēt un dokumentēt pārejas stratēģiju esošajiem datiem: vai 'Ekspluatācijā līdz' tiks pārrēķināts esošajām kartītēm vai paliks nemainīts. Informēt lietotājus par izmaiņu ietekmi",
+      "Pirms merge pārbaudīt, ka automātiskais nolietojuma darbs (Darbu plānotājs) izmanto to pašu aprēķina funkciju, kas manuālais process, un ka pārejas periodā tas nerada nekonsekvenci",
+      "Sprint Review laikā demonstrēt salīdzinošus piemērus (vecā loģika vs. jaunā loģika) ar konkrētiem datumiem un nolietojuma summām, lai Product Owner var apstiprināt, ka rezultāti atbilst biznesa prasībām",
+      "Iekļaut regresijas testus nolietojuma aprēķinam un atskaitēm (Pamatlīdzekļu bilance, Apgrozījums, Nolietojuma aprēķini), lai nodrošinātu, ka loģikas maiņa neietekmē esošo funkcionalitāti ārpus uzdevuma tvēruma"
+    ]
+  }
+}

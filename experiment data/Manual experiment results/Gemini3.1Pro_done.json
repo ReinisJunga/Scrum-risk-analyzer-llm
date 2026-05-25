@@ -1,0 +1,79 @@
+{
+  "new_risks": [
+    {
+      "id": "R-11",
+      "description": "Lietotāju neizpratne un apjukums par jauno 'Ekspluatācijā līdz' datuma aprēķina loģiku.",
+      "cause": "Tā kā uzdevums tagad ir stāvoklī 'Pabeigts' un ir ieviests bez '-1 dienas' loģikas, lietotāji, kas gadiem ilgi pieraduši pie vecās sistēmas uzvedības, var uzskatīt jauno, korekto datumu par kļūdu. Pievienotais dokuments 'pamatllvi_manual.docx' joprojām var nebūt sinhronizēts ar šīm izmaiņām.",
+      "probability": {
+        "value": "High",
+        "comment": "Lietotāji ļoti ātri pamana izmaiņas ikdienas saskarnēs un aprēķinos, īpaši, ja dokumentu datumi vairs nesakrīt ar viņu pieradumu un iepriekšējo periodu dokumentiem."
+      },
+      "impact": {
+        "value": "Low",
+        "comment": "Pašas sistēmas darbība un datu integritāte netiek traucēta, bet var ievērojami palielināties klientu atbalsta (Helpdesk) pieteikumu skaits."
+      },
+      "priority": {
+        "value": "Medium",
+        "comment": "Neprasa koda izmaiņas vai izstrādes resursus, bet prasa steidzamu komunikācijas un dokumentācijas atjaunināšanu pirms relīzes."
+      },
+      "mitigation": "Iekļaut detalizētu un pamanāmu skaidrojumu versijas relīzes piezīmēs (Release Notes). Aktualizēt lietotāja rokasgrāmatu ('pamatllvi_manual.docx'), atspoguļojot jauno aprēķina metodiku gan standartā, gan rekonstrukcijas gadījumos."
+    },
+    {
+      "id": "R-12",
+      "description": "Risks nejaušam vēsturisko datu pārrēķinam (Regression) produkcijas vidē.",
+      "cause": "Uzdevums (DatiBezBug) ir stāvoklī 'Pabeigts', kas nozīmē, ka izmaiņas drīz tiks piegādātas klientu produkcijas vidēm. Pastāv risks, ka esošajām PL kartītēm sistēmas automatizētie darbi (piemēram, 'PL nolietojuma izveides automātiskais darbs') vai masveida datu labošana var izsaukt datuma pārrēķinu pēc jaunās loģikas vecajiem, jau slēgtajiem dokumentiem.",
+      "probability": {
+        "value": "Low",
+        "comment": "Izstrādes un testēšanas fāzēs regresija parasti tiek pārbaudīta, līdz ar to varbūtība ir relatīvi maza, ja vien netiek manuāli ierosināts pārrēķins."
+      },
+      "impact": {
+        "value": "High",
+        "comment": "Ja masveidā un nekontrolēti mainās vēsturiskie 'Ekspluatācijā līdz' datumi, tas tieši ietekmēs klientu iepriekšējo periodu finanšu un nolietojuma atskaites."
+      },
+      "priority": {
+        "value": "High",
+        "comment": "Ietekme uz uzņēmuma grāmatvedības datiem ir kritiska; nepieciešama absolūta pārliecība pirms piegādes klientiem."
+      },
+      "mitigation": "Pirms relīzes pārliecināties (veikt Smoke testus produkcijai pietuvinātā vidē), ka sistēmas atjaunināšana un esošo automatizēto darbu izpilde neierosina automātisku lauka 'Ekspluatācijā līdz' pārrēķinu jau apstiprinātiem dokumentiem un fiksētiem periodiem."
+    }
+  ],
+  "updated_risks": [
+    {
+      "id": "R-01",
+      "status": "resolved",
+      "reason": "Uzdevums ir stāvoklī 'Pabeigts' (DatiBezBug). Datuma aprēķina kļūdas (ieskaitot garos gadus un mēnešu beigas) ir sekmīgi izstrādātas un notestētas."
+    },
+    {
+      "id": "R-02",
+      "status": "resolved",
+      "reason": "Rekonstrukcijas specifiskā loģika, kas iekļauj atlikušo mēnešu izmaiņu aprēķinu, ir ieviesta un atzīta par atbilstošu prasībām."
+    },
+    {
+      "id": "R-03",
+      "status": "decreased",
+      "reason": "Testēšanas posms ir noslēdzies veiksmīgi, taču vienmēr saglabājas neliels atlikušais risks (Residual risk) pirmajās dienās pēc nonākšanas pie gala lietotājiem."
+    },
+    {
+      "id": "R-04",
+      "status": "resolved",
+      "reason": "Funkcionalitāte, kas nodrošina pareizu lauka aizpildi, veicot importu no XLS failiem rekonstrukcijas gadījumos, ir pārbaudīta."
+    },
+    {
+      "id": "R-07",
+      "status": "unchanged",
+      "reason": "Ietekme uz vēsturiskajiem datiem paliek spēkā kā uzraudzības un pārejas perioda risks tieši izlaišanas brīdī uz produkcijas vidi (saistīts ar jauno R-12 risku)."
+    }
+  ],
+  "summary": {
+    "overall_risk_level": "Zems (Low)",
+    "key_concerns": [
+      "Veiksmīga sistēmas izmaiņu relīze klientiem bez blaknēm, kas varētu mainīt iepriekš apstiprinātu un slēgtu finanšu periodu datus.",
+      "Lietotāju informētība – ilglaicīgie lietotāji nebūs gatavi tam, ka sistēma vairs neatņem vienu dienu no ekspluatācijas termiņa beigām, kas var radīt neuzticību jaunajai versijai."
+    ],
+    "recommendations": [
+      "Sagatavot un izsūtīt klientiem detalizētas relīzes piezīmes (Release Notes), kurās vizuāli (ar piemēriem) paskaidrota jaunā datuma aprēķina loģika.",
+      "Iniciēt izmaiņas 'pamatllvi_manual.docx' rokasgrāmatā, atjauninot visas nodaļas, kas skar 'Ekspluatācijā līdz' aprēķinu, pirms jaunā versija tiek nodota klientiem.",
+      "Pirmajā nedēļā pēc versijas izlaišanas pastiprināti monitorēt ienākošos klientu atbalsta (Helpdesk) pieteikumus, kas saistīti ar Pamatlīdzekļu moduli un nolietojuma dokumentiem."
+    ]
+  }
+}

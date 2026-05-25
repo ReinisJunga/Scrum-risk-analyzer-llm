@@ -1,0 +1,125 @@
+{
+  "new_risks": [
+    {
+      "id": "NR-01",
+      "description": "Nevienāda datuma pieskaitīšanas interpretācija dažādās izpildes vietās",
+      "cause": "Uzdevums aptver vairākus dokumentu pamatveidus un arī XLS importu. Ja jaunā loģika netiek ieviesta vienā koplietojamā aprēķina vietā, bet atsevišķi katrā plūsmā, vienam un tam pašam datumam var izveidoties atšķirīgs rezultāts dažādos ievades ceļos.",
+      "probability": {
+        "value": "Medium",
+        "comment": "Uzdevumā ir vairāki ievades ceļi: Iegāde, Nodošana ekspluatācijā, Rekonstrukcija, PL ĀB iekļaušana ekspluatācijā un XLS imports. Esošais reģistrs jau parāda, ka daļēja pārklājuma risks ir reāls, tāpēc nevienādas implementācijas iespēja ir pietiekami ticama."
+      },
+      "impact": {
+        "value": "High",
+        "comment": "Ja identiskos biznesa apstākļos dažādos dokumentos rodas atšķirīgs 'Ekspluatācijā līdz' datums, tiek bojāta datu konsekvence starp kartītēm, dokumentiem un turpmākajiem nolietojuma aprēķiniem. Tas ietekmē ne tikai ievadi, bet arī vēlākas pārbaudes un incidentu analīzi."
+      },
+      "priority": {
+        "value": "High",
+        "comment": "Riska ietekme ir augsta un tas ir tieši saistīts ar uzdevuma ieviešanas arhitektūru. Ja tas iestājas, kļūdu būs grūti pamanīt uzreiz, jo tā parādīsies tikai konkrētos ievades scenārijos."
+      },
+      "mitigation": "SCRUM sprintā definēt vienu kopīgu acceptance criterion: visiem ievades ceļiem identiskam datumam un normai rezultāts sakrīt. Code review laikā pārbaudīt, ka izmantota viena kopīga aprēķina funkcija. Testu komplektā iekļaut to pašu robežpiemēru izpildi visiem dokumentu pamatveidiem un importam."
+    },
+    {
+      "id": "NR-02",
+      "description": "Nepilnīga uzdevuma pārbaude statusu pārejās un atkārtotā dokumenta apstrādē",
+      "cause": "Kontekstā redzams, ka kartītēm ir statusi 'Sagatave', 'Saņemts', 'Ekspluatācijā', 'Likvidēts' un daļa datu aizpildās automātiski dokumentu izpildes laikā. Ja izmaiņa tiek pārbaudīta tikai pirmreizējā izveidē, var netikt pārbaudīts, kas notiek dokumentu labošanas, pārizpildes vai statusa maiņas brīdī.",
+      "probability": {
+        "value": "Medium",
+        "comment": "Manuālajā aprakstā lauka aizpilde ir saistīta ar dokumentu izpildi un kartītes statusu, tāpēc šī nav vienkārša statiska lauka maiņa. Uzdevuma aprakstā nav atsevišķi definēta atkārtotas apstrādes uzvedība."
+      },
+      "impact": {
+        "value": "Medium",
+        "comment": "Ja kļūda parādās tikai dokumenta labošanas vai atkārtotas izpildes scenārijā, tā skars mazāku lietotāju daļu nekā vispārēja aprēķina kļūda, taču radīs grūti reproducējamas datu nekonsekvences konkrētām kartītēm."
+      },
+      "priority": {
+        "value": "Medium",
+        "comment": "Riska ietekme ir jūtama, bet šaurāka nekā kodola aprēķina kļūdām. Prioritāte paliek vidēja, jo risks ir konkrēts un pārbaudāms."
+      },
+      "mitigation": "Sprinta DoD papildināt ar testiem: dokumenta izveide, saglabāšana, atkārtota atvēršana, labošanas scenārijs un atkārtota izpilde. Testēšanas čeklistē atsevišķi atzīmēt kartītes statusa pārejas uz 'Saņemts' un 'Ekspluatācijā'."
+    },
+    {
+      "id": "NR-03",
+      "description": "Nepietiekama testēšanas kapacitāte, lai pilnībā nosegtu kombinācijas",
+      "cause": "Uzdevums skar vairākus aktīvu tipus, vairākus dokumentu pamatveidus, manuālu ievadi, vides parametru variantus un robeždatumus. Esošajā reģistrā lielākā daļa mitigāciju balstās uz papildus testpiemēru izveidi, kas palielina testēšanas apjomu.",
+      "probability": {
+        "value": "High",
+        "comment": "Esošajā risku reģistrā gandrīz katram būtiskam riskam kā pasākums minēta papildus testēšana. Tas norāda, ka uzdevuma kvalitāte ir ļoti atkarīga no testu pārklājuma, bet testēšanas darbs koncentrēts pamatā uz vienu lomu."
+      },
+      "impact": {
+        "value": "High",
+        "comment": "Ja kombināciju pārklājums būs nepilnīgs, produkts var nonākt nākamajā plūsmā ar latentām kļūdām tieši robežscenārijos, importā vai atsevišķos dokumentos. Tas palielina defektu noplūdi pēc sprinta un rada atkārtotu darbu komandai."
+      },
+      "priority": {
+        "value": "High",
+        "comment": "Risks ir augstas prioritātes, jo tas tieši ietekmē spēju mazināt pārējos identificētos riskus. Ja testēšanas resurss ir nepietiekams, citas mitigācijas praktiski netiek realizētas pilnā apjomā."
+      },
+      "mitigation": "Sprintā sadalīt testēšanu pa prioritātēm: vispirms kodola datuma aprēķins visos dokumentos, tad rekonstrukcija, tad imports un parametri. Izveidot minimālo obligāto regresijas matricu un to apstiprināt refinement vai sprint planning laikā. Ja kapacitāte nepietiek, skaidri nofiksēt, kuras kombinācijas tiek atliktas un nevirzīt uzdevumu tālāk bez kritisko scenāriju izpildes."
+    }
+  ],
+  "updated_risks": [
+    {
+      "id": "R-01",
+      "status": "increased",
+      "reason": "Uzdevuma apraksts tieši maina pamataprēķina loģiku no 'norma + norma - 1 diena' uz 'norma + norma', tātad kodola datuma kļūdas risks kļūst vēl aktuālāks, jo tiek mainīta pati biznesa formula."
+    },
+    {
+      "id": "R-02",
+      "status": "increased",
+      "reason": "Rekonstrukcijas gadījums ir vienīgais atsevišķi apstrādātais izņēmums ar papildu komponenti 'atlikušo mēnešu izmaiņa', tāpēc uzdevuma ieviešanas laikā šis risks ir vēl izteiktāks nekā pirms izstrādes sākuma."
+    },
+    {
+      "id": "R-03",
+      "status": "increased",
+      "reason": "Kontekstā lauks 'Ekspluatācijā līdz' tiek aprēķināts automātiski no ekspluatācijas datuma un nolietojuma normas, tāpēc izmaiņa šajā laukā tieši palielina risku ietekmēt nolietojuma aprēķinu un atlikušo mēnešu loģiku. :contentReference[oaicite:0]{index=0}"
+    },
+    {
+      "id": "R-04",
+      "status": "increased",
+      "reason": "Pašā uzdevumā XLS imports ir izcelts kā atsevišķi pārbaudāms scenārijs, kas nozīmē, ka atkarība no importa plūsmas nav teorētiska, bet tieši saistīta ar piegādes tvērumu."
+    },
+    {
+      "id": "R-05",
+      "status": "unchanged",
+      "reason": "Risks saglabājas tajā pašā līmenī, jo uzdevumā skaidri norādīts, ka parametrs 'Ekspl. Datuma aizpilde PL iegādē' testējot ir jāpārbauda, bet nav pazīmju, ka prasība pati par sevi būtu kļuvusi sarežģītāka nekā jau reģistrēts."
+    },
+    {
+      "id": "R-06",
+      "status": "unchanged",
+      "reason": "Manuālas ievades saglabāšanas prasība ir tieši nosaukta uzdevumā, tāpēc risks paliek aktuāls, bet bez papildu datiem nav pamata secināt, ka tas būtu kļuvis lielāks vai mazāks."
+    },
+    {
+      "id": "R-07",
+      "status": "unchanged",
+      "reason": "Nav sniegta informācija par migrācijas skriptiem, upgrade mehānismu vai pārrēķinu politiku, tāpēc nevar pamatoti apgalvot, ka vēsturisko datu risks šajā brīdī ir pieaudzis vai samazinājies."
+    },
+    {
+      "id": "R-08",
+      "status": "increased",
+      "reason": "Uzdevuma piemēros eksplicīti parādīta mēneša beigu korekcija neeksistējošiem datumiem, kas apstiprina, ka robeždatumi ir centrāls realizācijas punkts, nevis tikai papildu tests."
+    },
+    {
+      "id": "R-09",
+      "status": "unchanged",
+      "reason": "PL ĀB dokumenti joprojām ir jāaptver, un uzdevums tos tieši nosauc, bet bez papildu informācijas par implementācijas pieeju nav pamata klasifikāciju paaugstināt vēl vairāk."
+    },
+    {
+      "id": "R-10",
+      "status": "increased",
+      "reason": "Uzdevuma tekstā tieši norādīts, ka aprēķins attiecas arī uz nemateriālo ieguldījumu kartītēm, tāpēc risks, ka testēšana fokusēsies tikai uz PL kartītēm, kļūst vēl aktuālāks."
+    }
+  ],
+  "summary": {
+    "overall_risk_level": "High",
+    "key_concerns": [
+      "Tiek mainīta kodola datuma aprēķina formula laukam 'Ekspluatācijā līdz', kas ietekmē vairākus dokumentu pamatveidus un aktīvu tipus.",
+      "Rekonstrukcijas scenārijs ir atsevišķs izņēmums ar sarežģītāku loģiku, tāpēc tas ir būtiskākais implementācijas un regresijas punkts.",
+      "Uzdevums ir atkarīgs no konsekventas uzvedības visos ievades ceļos, tostarp XLS importā un ārpusbilances dokumentos.",
+      "Galvenais resursu ierobežojums ir testēšanas pārklājums, jo lielākā daļa identificēto risku mazināmi tikai ar detalizētiem kombināciju testiem."
+    ],
+    "recommendations": [
+      "Pirms izstrādes pabeigšanas apstiprināt vienotu testu matricu visiem dokumentu pamatveidiem, aktīvu tipiem, robeždatumiem un parametru variantiem.",
+      "Realizēt datuma aprēķinu vienā kopīgā loģikas punktā un code review laikā pārbaudīt, ka neeksistē atsevišķas novirzītas implementācijas.",
+      "Kritiskos scenārijus sprintā prioritizēt šādā secībā: pamataprēķins, rekonstrukcija, nolietojuma ietekme, imports, vides parametri, NI un PL ĀB plūsmas.",
+      "Nevirzīt uzdevumu tālāk bez pierādāma rezultātu salīdzinājuma starp identiskiem piemēriem dažādos dokumentu pamatveidos."
+    ]
+  }
+}

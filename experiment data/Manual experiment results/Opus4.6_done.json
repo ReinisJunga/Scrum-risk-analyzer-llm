@@ -1,0 +1,126 @@
+{
+  "new_risks": [
+    {
+      "id": "R-11",
+      "description": "Nepietiekami dokumentēts robežvērtību testēšanas pārklājums — 29.02. bisestgadā/ne-bisestgadā un 31.12.+1 gads scenāriji nav explicīti apstiprināti.",
+      "cause": "Testētāja 1 komentārs 15.11.2024 piemin 'testa piemēros izmantotās metodes' un dokumentu sarakstu, bet nav explicīta robežvērtību pārbaudes saraksta. Risku reģistrā R-08 statusā 'NOVĒRSTS' tiek norādīts: 'Citas robežas (29.02.) nav tieši apstiprinātas, taču metožu tests aptver dažādus gadījumus' — tas ir pieņēmums, nevis pierādījums.",
+      "probability": {
+        "value": "Medium",
+        "comment": "Vidēja — aprēķinu loģika ir labota un galvenie scenāriji pārbaudīti, tātad risks par reālu kļūdu nav augsts. Tomēr bisestgadi notiek reti (reizi 4 gados), un, ja kļūda pastāv 29.02. apstrādē, tā var palikt neatklāta produkcijā līdz 2028. gadam."
+      },
+      "impact": {
+        "value": "Medium",
+        "comment": "(1) Atsevišķu klientu ražošanas vidē 29.02. datuma aprēķina kļūda radītu nekorektu 'Ekspluatācijā līdz' atsevišķām PL kartītēm; (2) ietekme ierobežota — tikai PL ar 'Norma spēkā no' = 29.02. gadā; (3) nav sistēmiska kļūda, bet potenciāls produkcijas incidents."
+      },
+      "priority": {
+        "value": "Medium",
+        "comment": "Vidēja — pabeigtā stāstā trūkstošs testa pārklājums nav kritisks, ja to fiksē kā sekošanas uzdevumu nākamajam sprintam."
+      },
+      "mitigation": "Izveidot sekošanas apakšuzdevumu (Follow-up task) nākamajam sprintam: Testētājs 1 pievieno automatizētos robottestus ar robežvērtībām (29.02.2024 + 1 gads, 29.02.2024 + 4 gadi, 31.12.2024 + 1 gads, 31.01.2024 + 1 mēn.). Iekļaut šos testus regresijas testu komplektā, lai tie izpildās katrā release."
+    },
+    {
+      "id": "R-12",
+      "description": "Testēšanas iterācija #33739 → #33816 atklāja, ka 'Ekspluatācijā līdz' loģikas maiņa ietekmēja arī atlikušo mēnešu aprēķinu citā kodā (nolietojuma aprēķins) — līdzīgas netiešas ietekmes var palikt neatklātas citviet sistēmā.",
+      "cause": "Programmētāja 2 komentārs #33816 atklāj: '−1 diena' bija iestrādāta arī atlikušo mēnešu aprēķinā nolietojuma dokumentā ('šeit aprēķinā mākslīgi padzīts Eksp līdz par vienu dienu uz priekšu'). Tas nebija paredzēts sākotnējā uzdevumā un tika atklāts tikai testēšanā. Citas vietas kodā ar līdzīgu paraugu ('-1 diena' kompensācija) var pastāvēt neidentificētas.",
+      "probability": {
+        "value": "Medium",
+        "comment": "Vidēja — viena šāda vieta jau atklāta, kas paaugstina varbūtību, ka līdzīgi paraugi ir citur (piem., atskaišu aprēķinos, eksporta formātos, vēsturisko datu vaicājumos)."
+      },
+      "impact": {
+        "value": "High",
+        "comment": "(1) Ja kāda atskaite vai ārējais interfeiss paļaujas uz 'Ekspluatācijā līdz - 1' loģiku, tā var sniegt nekorektus datus; (2) nolietojuma aprēķinu vēsturiskā konsekvence ietekmē finanšu grāmatvedību; (3) atklāšana produkcijā varētu prasīt steidzamu hotfix."
+      },
+      "priority": {
+        "value": "High",
+        "comment": "Augsta, jo tieši saistīta ar veiksmīgi risinātu, bet šauri apskatītu kļūdu. Kodā veikt meklēšanu ir lēts preventīvs pasākums salīdzinājumā ar produkcijas incidentu."
+      },
+      "mitigation": "Programmētājs 2 vai cits izstrādātājs veic kodbāzes teksta meklēšanu par 'Ekspluatācijā līdz' / 'ekspl_lidz' / '- 1 diena' / 'AddDays(-1)' paraugiem modulos, kas izmanto šo lauku (nolietojuma aprēķini, atskaites, eksports, inventarizācija). Rezultātus pievienot Jira komentārā. Pievienot 'Lessons learned' piezīmi komandas confluence lapā par šo scenāriju."
+    },
+    {
+      "id": "R-13",
+      "description": "Nav formalizēta procedūra, kā informēt klientus par aprēķina loģikas izmaiņu — potenciāli atšķirīgi 'Ekspluatācijā līdz' datumi jaunām vs vēsturiskām kartītēm.",
+      "cause": "R-07 statusā NOVĒRSTS apstiprina: 'pēc upgrade nav ietekmes uz vēsturiskajiem datiem'. Tas nozīmē, ka vēsturiskajās kartītēs 'Ekspluatācijā līdz' paliek pēc vecās loģikas ('-1 diena'), bet jaunās kartītes pēc jaunās loģikas. Nav minēts, vai release notes iekļauj šo paskaidrojumu klientiem, kas varētu pamanīt atšķirību auditā vai savstarpēji salīdzinot kartītes.",
+      "probability": {
+        "value": "Medium",
+        "comment": "Vidēja — datu nekonsekvence ir fakts (jauns vs vecs aprēķins), nevis iespējamība. Jautājums ir, vai klienti to pamanīs un būs neapmierināti."
+      },
+      "impact": {
+        "value": "Medium",
+        "comment": "(1) Klientu atbalsta pieprasījumi par '±1 dienas atšķirību' starp kartītēm; (2) grāmatveža auditā var rasties neskaidrības; (3) reputācijas risks, ja klienti interpretē to kā bugu."
+      },
+      "priority": {
+        "value": "Medium",
+        "comment": "Vidēja — ne tehniska, bet komunikācijas/dokumentācijas nepilnība. Mitigācija ir lēta un preventīva."
+      },
+      "mitigation": "Produkta īpašnieks 1 pārbauda, vai release notes versijai 650.0 iekļauj skaidrojumu par aprēķina loģikas maiņu un par to, ka vēsturiskās kartītes netiek pārrēķinātas. Ja nē — papildina release notes pirms klientu informēšanas. Sagatavo īsu FAQ atbalsta komandai par '±1 dienas atšķirības' jautājumiem."
+    }
+  ],
+  "updated_risks": [
+    {
+      "id": "R-01",
+      "status": "resolved",
+      "reason": "Apstiprināts kā NOVĒRSTS risku reģistrā. Testētājs 1 apstiprinājis 15.11.2024 versijā 650.0 #33816 — 'Ekspluatācijā līdz' tiek aprēķināts par 1 dienu vairāk atbilstoši prasībām. Pārbaudīti visi 5 dokumentu pamatveidi (Iegāde, Nodošana ekspluatācijā, Rekonstrukcija, ĀB iekļaušana, ĀB rekonstrukcija)."
+    },
+    {
+      "id": "R-02",
+      "status": "resolved",
+      "reason": "Apstiprināts kā NOVĒRSTS. Rekonstrukcijas īpašā loģika ar atlikušo mēnešu izmaiņu labota, ĀB rekonstrukcijas XLS imports pārbaudīts un darbojas korekti."
+    },
+    {
+      "id": "R-03",
+      "status": "resolved",
+      "reason": "Risks materializējās iterācijā #33739 (atlikušo mēnešu izmaiņa bija 0 pirmajā mēnesī lineārā no atlikušās vērtības metodei, kad ekspl. no/līdz bija mēneša pēdējā diena), bet tika novērsts versijā #33816. Šis ir svarīgs pierādījums, ka risku reģistrs strādāja — identificētais AUGSTAIS risks netika ignorēts."
+    },
+    {
+      "id": "R-04",
+      "status": "resolved",
+      "reason": "NOVĒRSTS. XLS imports pārbaudīts gan PL kartītēm, gan NI kartītēm (ieskaitot ĀB rekonstrukcijas XLS importu)."
+    },
+    {
+      "id": "R-05",
+      "status": "resolved",
+      "reason": "NOVĒRSTS. Testēšana apstiprināja sākotnējo hipotēzi — parametrs 'Ekspl. datuma aizpilde PL iegādē' attiecas uz 'Ekspluatācijā no', nevis 'līdz'. Blakusefektu nav."
+    },
+    {
+      "id": "R-06",
+      "status": "resolved",
+      "reason": "NOVĒRSTS ar skaidrojumu: lineārā no atlikušās vērtības metodei lauks ir projektēts kā read-only (by design), pārējām metodēm manuāla ievade/tukšums darbojas. Nav zaudēta iespēja datumu ievadīt manuāli."
+    },
+    {
+      "id": "R-07",
+      "status": "resolved",
+      "reason": "NOVĒRSTS pēc upgrade testēšanas — vēsturiskie dati nav pārrēķināti, atlikušie mēneši aprēķinās atbilstoši. Tomēr komunikācijas aspekts šim risinājumam paliek atvērts (skat. jauno R-13)."
+    },
+    {
+      "id": "R-08",
+      "status": "decreased",
+      "reason": "Aktualitāte samazināta, bet ne pilnībā novērsta. Stāsta aprakstā dokumentētie piemēri (31.03+1 mēn.=30.04.) ir apstiprināti, metožu testi aptver 'dažādus gadījumus', bet risku reģistra komentārā pats testētājs atzīst: 'Citas robežas (29.02.) nav tieši apstiprinātas'. Tas nozīmē, ka risks formāli pabeigts, bet testu pārklājuma nepilnība paliek — formalizēta jaunajā R-11."
+    },
+    {
+      "id": "R-09",
+      "status": "resolved",
+      "reason": "NOVĒRSTS. Testētājs 1 pārbaudīja visus trīs ĀB veidus: ĀB iekļaušana ekspluatācijā, ĀB iekļaušana ekspluatācijā ar klientu, ĀB rekonstrukcija. Šeit tika testēti vairāk scenāriju, nekā sākotnēji prasīts (3 vs 2)."
+    },
+    {
+      "id": "R-10",
+      "status": "resolved",
+      "reason": "NOVĒRSTS. NI kartītes iekļautas testēšanā (Rekonstrukcijas XLS imports PL kartītēm un NI kartītēm)."
+    }
+  ],
+  "summary": {
+    "overall_risk_level": "ZEMS — Stāsts 650.1 veiksmīgi pabeigts. Visi 10 sākotnēji identificētie riski ir NOVĒRSTI, ieskaitot KRITISKO R-01 un divus AUGSTOS (R-02, R-03). Risku reģistrs pierādīja savu vērtību — R-03 faktiski materializējās iterācijā #33739, bet tika atklāts un salabots pirms releases. Atlikušie atvasinātie riski (R-11, R-12, R-13) ir operacionāli/komunikācijas dabas un nav kritiski.",
+    "key_concerns": [
+      "Bisestgadu un gada beigu robežvērtības (29.02., 31.12.) nav formāli apstiprinātas testēšanā — risks materializētos reti, bet ar specifiskiem datiem (R-11).",
+      "Līdzīgi '-1 diena' paraugi var pastāvēt citviet kodbāzē — viens šāds gadījums jau atklāts iterācijā #33739 (R-12).",
+      "Vēsturisko un jauno kartīšu datumu atšķirība nav klientiem komunicēta — potenciāli atbalsta pieprasījumu avots (R-13)."
+    ],
+    "recommendations": [
+      "Stāstu aizvērt pabeigtu — galvenie riski novērsti, testēšanas pārklājums dokumentēts.",
+      "Izveidot vienu sekošanas apakšuzdevumu nākamajam sprintam (R-11 mitigācija): pievienot robottestus ar robežvērtībām 29.02., 31.12., 31.01.+1 mēn.",
+      "Izveidot vienu tehnisko apakšuzdevumu (R-12 mitigācija): Programmētājs 2 veic kodbāzes meklēšanu par '-1 diena' paraugiem modulos, kas izmanto 'Ekspluatācijā līdz'.",
+      "Produkta īpašnieks 1 pārbauda release notes pirms klientu informēšanas (R-13 mitigācija).",
+      "Sprint retrospektīvā apspriest pozitīvo piemēru: risku reģistrs (R-03) reāli palīdzēja atklāt kļūdu iterācijā #33739 — pierāda risku analīzes vērtību komandā.",
+      "Arhivēt stāsta risku reģistru kā referenci līdzīgiem uzdevumiem nākotnē (datuma aprēķinu loģikas izmaiņas citos moduļos)."
+    ]
+  }
+}

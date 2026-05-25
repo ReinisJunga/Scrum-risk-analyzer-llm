@@ -1,0 +1,165 @@
+{
+  "new_risks": [
+    {
+      "id": "R-11",
+      "description": "Ilgstoša atrašanās 'Ready for dev' stāvoklī (11 nedēļas 2 dienas) ir radījusi konteksta zudumu starp groomingu un izstrādes sākumu.",
+      "cause": "Story 650.1 bija 'Ready for dev' stāvoklī no 2024-10-20 līdz 2025-01-09 (~79 dienas). Grooming (3 dienas) notika 2024.g. oktobrī, bet izstrāde sākta tikai pēc gandrīz trim mēnešiem. Produkta īpašnieks 1 un Programmētājs 2 var atšķirīgi interpretēt prasības pēc šāda laika nobīdes.",
+      "probability": {
+        "value": "High",
+        "comment": "Empīriski pierādīta — 11 nedēļu pauze starp prasību apstiprināšanu un izstrādes sākumu ievērojami pārsniedz tipisko SCRUM sprinta ciklu (2-4 nedēļas); prasības detaļas par robežvērtībām un 5 dokumentu pamatveidiem var būt aizmirsušās."
+      },
+      "impact": {
+        "value": "Medium",
+        "comment": "Ietekme: (1) iespējama nepareiza prasību interpretācija par rekonstrukcijas īpašo loģiku (atlikušo mēnešu izmaiņa); (2) var tikt izlaisti XLS importa un PL ĀB apakšveidu testēšanas scenāriji; (3) nepieciešams papildu groominga laiks pirms In Progress, kas pagarina sprinta saistības."
+      },
+      "priority": {
+        "value": "High",
+        "comment": "Augsta, jo tieši ietekmē R-01 (KRITISKS) implementācijas precizitāti — ja izstrādātājs nepareizi interpretē aprēķina loģiku pēc pauzes, kritiskais risks materializējas."
+      },
+      "mitigation": "Pirms Programmētājs 2 turpina ar izstrādi, organizēt 30 min re-grooming sesiju ar Produkta īpašnieks 1, kurā pārskata visus 5 dokumentu pamatveidus un piemērus (31.03+1 mēn. = 30.04 u.c.). Pievienot story aprakstam izstrādātāja parafrāzētu prasību kopsavilkumu ('Definition of Ready' verifikācijai). Apstiprinājumu fiksēt Jira komentārā."
+    },
+    {
+      "id": "R-12",
+      "description": "Uzdevuma aprakstā trūkst akcepta kritēriju (Acceptance Criteria) formāla saraksta un testēšanas robežvērtību specifikācijas.",
+      "cause": "Story 650.1 aprakstā ir minēti piemēri (31.03+1 mēn., 15.03.2024+1 gads u.c.), bet nav strukturēti Given/When/Then akcepta kritēriji. Nav norādītas visas robežvērtības (29.02. bisestgadā, 31.12.+1 gads, gada beigu scenāriji), lai arī stāsta kodols ir datuma aprēķins, kur robežvērtības ir kritiskas.",
+      "probability": {
+        "value": "High",
+        "comment": "Jau novērojams faktos — aprakstā nav strukturētu AC. Bez tiem Testētājs 1 var interpretēt 'pietiekamu testēšanu' subjektīvi, un R-08 (nestandarta datumu robežas) viegli paliek neaizsegts."
+      },
+      "impact": {
+        "value": "High",
+        "comment": "(1) Testēšanas pārklājums var būt nepietiekams — izlaistas robežvērtības tieši barojas no R-01 un R-08; (2) nav objektīva kritērija 'Definition of Done'; (3) regresijas risks — bez AC grūti pārbaudīt, vai jaunā loģika nav salauzusi kādu esošo scenāriju."
+      },
+      "priority": {
+        "value": "High",
+        "comment": "Augsta, jo trūkstošie AC pastiprina visus esošos testēšanas riskus (R-03, R-04, R-05, R-06, R-08, R-09, R-10) — tas ir sistēmisks trūkums, ne atsevišķs risks."
+      },
+      "mitigation": "Produkta īpašnieks 1 papildina Jira story ar formāliem AC, ieskaitot obligātas robežvērtības: 31.01.+1 mēn., 28.02. bisestgadā un ne-bisestgadā +1 mēn., 31.12.+1 gads, manuāli ievadīta datuma pārbaude, abu kontroles parametra ('Aizpilda, ja tukšs' / 'Aizpilda vienmēr') scenāriji. Testētājs 1 izveido testēšanas matricu pirms izstrādes pabeigšanas (paralēlā darbā)."
+    },
+    {
+      "id": "R-13",
+      "description": "Nav definēts regresijas testēšanas apjoms nolietojuma aprēķinam ar visām 11 aprēķina metodēm.",
+      "cause": "Manuāļos dokumentētas 11 nolietojuma aprēķina metodes (Lineārā, Ģeometriskā degresija trīs variantos, Aritmētiskā degresija trīs variantos, Izstrāde, Konstanta summa, Vienmērīgā norakstīšana, Nerēķina). R-03 norāda, ka ietekme uz atlikušo mēnešu aprēķinu jāpārbauda 'ar visām metodēm', bet nav definēts, vai to dara konkrētais izstrādātājs, testētājs, vai automātiski.",
+      "probability": {
+        "value": "Medium",
+        "comment": "Vidēja — risks ir reāls, bet daļēji jau aizsegts caur R-03. Tomēr metožu skaits (11) nozīmē, ka daļa var tikt izlaista resursu ierobežojumu dēļ."
+      },
+      "impact": {
+        "value": "High",
+        "comment": "Ja kāda metode (piem., Vienmērīgā norakstīšana pēc rekonstrukcijas — tieši saistīta ar atlikušo mēnešu aprēķinu) tiek izlaista, nolietojuma vēstures dati var kļūt nekorekti. Tas ietekmē finanšu grāmatvedību un nodokļu aprēķinus, nevis tikai UI laukā redzamo datumu."
+      },
+      "priority": {
+        "value": "Medium",
+        "comment": "Vidēja — augsta ietekme, bet varbūtība samazināta, jo R-03 jau norāda uz šo jomu. Prioritāte paaugstināma, ja tiek konstatēts, ka testēšanas resurss ir tikai viens Testētājs 1."
+      },
+      "mitigation": "Pievienot testplānam eksplicītu metožu sarakstu ar prioritizāciju: prioritāri testēt Lineāro, Vienmērīgo norakstīšanu un Ģeometrisko degresiju (pa mēnešiem), jo tās visbiežāk saistītas ar rekonstrukciju. Pārējās metodes — smoke tests ar vienu tipveida scenāriju. Rezultātus fiksēt testu pārklājuma matricā."
+    },
+    {
+      "id": "R-14",
+      "description": "Viens izstrādātājs (Programmētājs 2) un viens testētājs (Testētājs 1) rada 'bus factor' risku.",
+      "cause": "Risku reģistrā visiem implementācijas riskiem (R-01, R-02) atbildīgais ir Programmētājs 2; testēšanas riskiem (R-03–R-06, R-08–R-10) — Testētājs 1. Nav norādīts aizvietotājs. Ja kāds no viņiem nav pieejams (atvaļinājums, slimība), stāsts apstājas pirms merge."
+      ,
+      "probability": {
+        "value": "Medium",
+        "comment": "Vidēja — standarta riska faktors komandās ar šauru specializāciju. Nav pierādījumu, ka risks jau ir materializējies, bet 11 nedēļu 'Ready for dev' pauze var būt saistīta ar resursu ierobežojumiem."
+      },
+      "impact": {
+        "value": "Medium",
+        "comment": "(1) Ja Programmētājs 2 nav pieejams pēc 'In Progress' sākuma, KRITISKĀ aprēķina loģika (R-01) var tikt pabeigta bez kompetenta pārvaldnieka; (2) koda review var tikt atlikts; (3) zināšanu koncentrācija apgrūtina nākotnes izmaiņas šajā jomā."
+      },
+      "priority": {
+        "value": "Medium",
+        "comment": "Vidēja — organizatorisks risks, nevis tehnisks. Nav kritisks, ja stāsts pabeidzas vienā sprintā, bet kļūst augsts, ja izstrāde aizvelkas."
+      },
+      "mitigation": "Definēt rezerves lomas: otrs izstrādātājs veic pair programming vai code review kritiskajai aprēķina funkcijai; otrs testētājs apgūst testplānu. Pievienot Jira story 'knowledge share' apakšuzdevumu — īsu tehnisko piezīmi par implementācijas vietu kodā."
+    },
+    {
+      "id": "R-15",
+      "description": "Nav definēta datu migrācijas / upgrade testēšanas stratēģija ražošanas vidēs ar esošām PL kartītēm.",
+      "cause": "R-07 identificē vēsturisko datu konsekvences risku, bet tas marķēts kā 'potenciāla nepilnība prasībās'. Uzdevuma aprakstā nav norādījumu par upgrade skriptu, pārrēķina politiku, vai to, kā lietotāji uzzina par loģikas maiņu. 'Ekspluatācijā līdz' lauks esošajās kartītēs var atšķirties par ±1 dienu pēc upgrade.",
+      "probability": {
+        "value": "Medium",
+        "comment": "Vidēja — tehniski iespējams, ka upgrade neiedarbina pārrēķinu (un datu nekonsekvence paliek), bet par to nav rakstisku norādījumu."
+      },
+      "impact": {
+        "value": "High",
+        "comment": "(1) Klientu sistēmās ar tūkstošiem PL kartīšu ±1 dienas atšķirība starp jaunām un vēsturiskām kartītēm var radīt neskaidrības auditā; (2) nolietojuma aprēķinu vēsture var būt jāizskaidro atsevišķi; (3) release notes bez šīs informācijas var radīt klientu sūdzības."
+      },
+      "priority": {
+        "value": "High",
+        "comment": "Augsta — tieši ietekmē klienta uzticēšanos releasei. Ja migrācija netiek apdomāta tagad, vēlāk tas kļūst par produkcijas incidentu."
+      },
+      "mitigation": "Produkta īpašnieks 1 pirms release pieņem lēmumu: (a) vēsturiskās kartītes nepārrēķina (jaunā loģika tikai jaunām kartītēm) VAI (b) nodrošina explicītu pārrēķina rīku. Release notes sagatavo īsu paziņojumu klientiem par izmaiņu. Pievienot Jira apakšuzdevumu 'Migration decision' ar atbildīgo = Produkta īpašnieks 1."
+    }
+  ],
+  "updated_risks": [
+    {
+      "id": "R-01",
+      "status": "increased",
+      "reason": "Aktualitāte palielināta, jo stāsts pārgāja 'In Progress' statusā pēc 11 nedēļu 2 dienu pauzes 'Ready for dev'. Konteksta zudums (R-11) tieši pastiprina KRITISKĀ aprēķina loģikas kļūdas varbūtību. Līdz merge — pastiprināta uzmanība obligāta."
+    },
+    {
+      "id": "R-02",
+      "status": "increased",
+      "reason": "Rekonstrukcijas loģika ('+ atlikušo mēnešu izmaiņa') ir sarežģītākā daļa un 11 nedēļu pauze padara konteksta zudumu vēl jutīgāku. Jāapstiprina izpratne ar Produkta īpašnieks 1 pirms implementācijas."
+    },
+    {
+      "id": "R-07",
+      "status": "increased",
+      "reason": "Aktualitāte palielinās, tuvojoties release: nav definētas politikas par vēsturiskajiem datiem. Jauns risks R-15 to formalizē, bet R-07 kā sākotnējais identifikators paliek aktīvs un prasa Produkta īpašnieks 1 lēmumu pirms merge."
+    },
+    {
+      "id": "R-03",
+      "status": "unchanged",
+      "reason": "Aktualitāte nav mainījusies — risks par nolietojuma metožu pārklājumu saglabājas. Tomēr R-13 to detalizē, piedāvājot konkrētu metožu prioritizāciju."
+    },
+    {
+      "id": "R-04",
+      "status": "unchanged",
+      "reason": "XLS imports rekonstrukcijai paliek aktuāls. Stāvoklis nemainās, bet tiek pastiprināts ar R-12 (trūkstoši AC), kas nosaka, vai šo scenāriju testēs formāli."
+    },
+    {
+      "id": "R-05",
+      "status": "unchanged",
+      "reason": "Kontroles parametra scenāriji paliek jāpārbauda. Nav jaunu faktoru, kas palielinātu vai samazinātu aktualitāti."
+    },
+    {
+      "id": "R-06",
+      "status": "unchanged",
+      "reason": "Manuāli ievadīta datuma saglabāšanas pārbaude nav ietekmēta no statusa maiņas vai citiem faktoriem."
+    },
+    {
+      "id": "R-08",
+      "status": "increased",
+      "reason": "Robežvērtību risks palielinās, jo stāstā nav strukturētu akcepta kritēriju (R-12). Bez definēta robežvērtību saraksta testētājs var izlaist 29.02., 31.12. u.c. scenārijus."
+    },
+    {
+      "id": "R-09",
+      "status": "unchanged",
+      "reason": "PL ĀB apakšveidu pārklājums paliek jāverificē — nav jaunu faktoru."
+    },
+    {
+      "id": "R-10",
+      "status": "unchanged",
+      "reason": "NI kartīšu iekļaušana testplānā paliek aktuāla — nav jaunu apstākļu, kas mainītu risku."
+    }
+  ],
+  "summary": {
+    "overall_risk_level": "AUGSTS — stāsts satur KRITISKU risku (R-01 ar 25 punktiem) implementācijas fāzē, pastiprinātu ar 11 nedēļu 2 dienu pauzi 'Ready for dev' stāvoklī un akcepta kritēriju trūkumu. Izstrāde jau sākta, tāpēc mitigācijas iespējas ir sašaurinātas līdz pirms-merge fāzei.",
+    "key_concerns": [
+      "KRITISKĀ datuma aprēķina loģika (R-01) tiek implementēta pēc ilgstošas pauzes — augsts konteksta zuduma risks (R-11).",
+      "Trūkst formālu akcepta kritēriju un robežvērtību specifikācijas (R-12), kas pastiprina vairākus testēšanas riskus (R-03, R-04, R-08).",
+      "Nav izlemta vēsturisko datu migrācijas politika (R-07, R-15) — potenciāls produkcijas incidents pēc release.",
+      "Rekonstrukcijas īpašā loģika ar atlikušo mēnešu izmaiņu (R-02) ir sarežģītākā daļa, prasa atsevišķu testēšanu.",
+      "Bus factor 1 izstrādē un 1 testēšanā (R-14) — nav definēts aizvietotājs."
+    ],
+    "recommendations": [
+      "Pirms Programmētājs 2 turpina ar kritisko aprēķina funkciju — 30 min re-grooming sesija ar Produkta īpašnieks 1, fiksējot rezultātus Jira komentāros.",
+      "Produkta īpašnieks 1 24 stundu laikā papildina stāstu ar formāliem Given/When/Then akcepta kritērijiem, ieskaitot obligātās robežvērtības (29.02. bisestgadā/ne-bisestgadā, 31.01.+1 mēn., 31.12.+1 gads).",
+      "Testētājs 1 paralēli izstrādei veido testēšanas matricu: 5 dokumentu pamatveidi × robežvērtības × 2 kontroles parametra varianti × 2 PL ĀB apakšveidi. Rezultāts — atsekojams pārklājuma saraksts.",
+      "Pirms merge: Produkta īpašnieks 1 pieņem un dokumentē lēmumu par vēsturisko datu apstrādi (pārrēķina vai nē), un release notes iekļauj paziņojumu klientiem.",
+      "Sprint Review laikā demonstrēt visus 5 dokumentu pamatveidus un robežvērtību piemērus — nevis tikai 'happy path'.",
+      "Ieviest otru recenzentu code review KRITISKAJAI aprēķina funkcijai (R-14 mitigācija)."
+    ]
+  }
+}

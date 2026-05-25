@@ -1,0 +1,80 @@
+{
+  "new_risks": [
+    {
+      "id": "NR-01",
+      "description": "Neprecīza datuma korekcijas loģika mēnešiem ar atšķirīgu dienu skaitu",
+      "cause": "Prasībās minēts, ka 31.03 + 1 mēnesis ir 30.04, jo 31.04 neeksistē, taču nav skaidri definēta loģika pretējā virzienā (piemēram, 30.04 + 1 mēnesis ir 30.05, nevis 31.05).",
+      "probability": {
+        "value": "High",
+        "comment": "Programmēšanas valodu standarta datumu funkcijas bieži vienmēr pieskaita mēnesi un tad normalizē, kas var radīt nekonsekvenci ar lietotāja ekspektācijām par 'mēneša beigām'."
+      },
+      "impact": {
+        "value": "Medium",
+        "comment": "Izraisa nobīdes nolietojuma plānošanā, lai gan finansiālā ietekme viena mēneša ietvaros ir ierobežota."
+      },
+      "priority": {
+        "value": "Medium",
+        "comment": "Svarīgi nodrošināt matemātiski prognozējamu uzvedību visos robežgadījumos."
+      },
+      "mitigation": "Izstrādāt un apstiprināt detalizētu matricu visām mēnešu pārejām (īpaši februārim) pirms koda izstrādes pabeigšanas."
+    },
+    {
+      "id": "NR-02",
+      "description": "Nolietojuma metodes 'Izstrāde' nesaderība ar jauno datuma loģiku",
+      "cause": "Rokasgrāmatā minēts, ka metodei 'Izstrāde' nolietojums atkarīgs no apjoma. Ja 'Ekspluatācijā līdz' datums mainās, var rasties pretruna starp plānoto izmantošanas beigu datumu un faktisko izstrādes jaudu.",
+      "probability": {
+        "value": "Low",
+        "comment": "Šī metode tiek izmantota retāk nekā lineārā, tomēr tā ir sistēmas standarta funkcionalitāte."
+      },
+      "impact": {
+        "value": "Medium",
+        "comment": "Var izraisīt kļūdas specifiskās atskaitēs par pamatlīdzekļu atlikušo resursu."
+      },
+      "priority": {
+        "value": "Low",
+        "comment": "Zemāka prioritāte, jo ietekmē specifisku lietotāju loku."
+      },
+      "mitigation": "Iekļaut testēšanas scenārijos pamatlīdzekļus ar nolietojuma metodi 'Izstrāde', lai pārbaudītu, vai datuma maiņa neietekmē aprēķina loģiku."
+    }
+  ],
+  "updated_risks": [
+    {
+      "id": "R-01",
+      "status": "increased",
+      "reason": "Uzdevuma aprakstā definētie piemēri (31.03+1 mēn=30.04) tieši apstiprina riska aktuālumu, jo implementācijā būs jāiestrādā specifiski izņēmumi, kas palielina kļūdas iespējamību."
+    },
+    {
+      "id": "R-02",
+      "status": "increased",
+      "reason": "Rekonstrukcijas dokumentā uzskaites vērtības izmaiņa (UZSK_IZM) un atlikušo mēnešu izmaiņa ir sarežģītāka (rokasgrāmatas 179-187. punkts), jo var ietvert kalpošanas laika palielināšanu vai samazināšanu."
+    },
+    {
+      "id": "R-04",
+      "status": "unchanged",
+      "reason": "Risks paliek aktuāls, jo uzdevuma 4. punkts tieši prasa pārbaudīt XLS importu rekonstrukcijai."
+    },
+    {
+      "id": "R-05",
+      "status": "decreased",
+      "reason": "Analizējot rokasgrāmatas 75. punktu, šis parametrs ietekmē tikai 'Ekspluatācijā no' lauku, tādēļ tieša tehniska konflikta ar 'Ekspluatācijā līdz' aprēķinu (kas bāzējas uz šo datumu) nevajadzētu būt, ja vien netiek mainīta bāzes datuma izguve."
+    },
+    {
+      "id": "R-10",
+      "status": "resolved",
+      "reason": "Uzdevuma aprakstā ir skaidri norādīts, ka aprēķins attiecas arī uz nemateriālo ieguldījumu kartītēm, līdz ar to prasību nenoteiktība šajā punktā ir novērsta."
+    }
+  ],
+  "summary": {
+    "overall_risk_level": "Medium-High",
+    "key_concerns": [
+      "Kritiskākais punkts ir loģikas maiņa no 'n-1 diena' uz 'n dienas', kas var radīt nekonsekvenci ar vēsturiskajiem datiem (R-07).",
+      "Rekonstrukcijas scenāriji, kur kalpošanas laiks mainās (rokasgrāmatas piemēri 60+12 mēneši), prasa īpaši precīzu testēšanu kopā ar jauno loģiku.",
+      "XLS importa procesi var apiet jauno validācijas loģiku, ja tie nav piesaistīti vienotai funkciju bibliotēkai."
+    ],
+    "recommendations": [
+      "Nodrošināt, ka upgrade skripts neveic automātisku pārrēķinu esošajām kartītēm, lai saglabātu vēsturisko integritāti.",
+      "Izmantot rokasgrāmatā minēto 'PL izmaiņu arhīvu', lai izsekojamības nolūkos fiksētu datuma izmaiņas pēc jaunās loģikas piemērošanas.",
+      "Veikt regresijas testus nolietojuma dokumentu ģenerēšanai (Nolietojums par periodu), lai pārliecinātos, ka pēdējais nolietojuma mēnesis tiek aprēķināts pilnā apmērā."
+    ]
+  }
+}

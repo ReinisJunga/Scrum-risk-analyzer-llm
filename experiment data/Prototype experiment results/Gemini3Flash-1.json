@@ -1,0 +1,77 @@
+{
+  "new_risks": [
+    {
+      "id": "R-NEW-01",
+      "description": "Nekonsekventa datumu loģika starp manuālo ievadi un automātisko pārrēķinu.",
+      "cause": "Lietotājs manuāli ievada datumu, bet pēc tam veic izmaiņas dokumenta rindās, kas var izsaukt automātisku pārrēķinu un manuāli ievadītā datuma pārrakstīšanu.",
+      "probability": {
+        "value": "Medium",
+        "comment": "SCRUM vidē bieži tiek aizmirsts par 'dirty flag' loģiku laukiem, kas var būt gan manuāli, gan automātiski aizpildāmi."
+      },
+      "impact": {
+        "value": "High",
+        "comment": "Ja sistēma patvaļīgi pārraksta lietotāja manuāli ievadītos datus, tas rada neuzticību sistēmai un kļūdainas atskaites."
+      },
+      "priority": {
+        "value": "High",
+        "comment": "Uzdevuma prasībās skaidri norādīts, ka jāsaglabā iespēja ievadīt manuāli."
+      },
+      "mitigation": "Ieviest validāciju: ja lauks 'Ekspluatācijā līdz' ir manuāli modificēts, automātiskais pārrēķins to neaiztiek, vai arī pievienot brīdinājuma paziņojumu pirms pārrēķina."
+    },
+    {
+      "id": "R-NEW-02",
+      "description": "Regresijas risks nolietojuma aprēķina metodēm, kas balstās uz kalpošanas laiku.",
+      "cause": "Metodes 'Aritmētiskā degresija' un 'Vienmērīgā norakstīšana' izmanto kalpošanas laiku mēnešos/gados. Datuma nobīde par +1 dienu var mainīt kopējo mēnešu skaitu aprēķinā.",
+      "probability": {
+        "value": "High",
+        "comment": "Dokumentācijā minēts, ka 'Vienmērīgā norakstīšana' bieži tiek lietota pēc rekonstrukcijas, kas ir tieši skartais process."
+      },
+      "impact": {
+        "value": "High",
+        "comment": "Finanšu grāmatvedības kļūdas nolietojuma summās, kas ietekmē bilanci."
+      },
+      "priority": {
+        "value": "High",
+        "comment": "Tieša ietekme uz grāmatvedības precizitāti."
+      },
+      "mitigation": "Veikt regresijas testus nolietojuma dokumentiem (PL nolietojums) visām 11 metodēm, īpašu uzmanību pievēršot 'Vienmērīgajai norakstīšanai'."
+    }
+  ],
+  "updated_risks": [
+    {
+      "id": "R-01",
+      "status": "increased",
+      "reason": "Jaunā loģika (bez -1 dienas) tieši maina robežvērtību apstrādi. Piemērs 31.03 + 1 mēn = 30.04 norāda uz nepieciešamību pēc specifiskas mēneša pēdējās dienas apstrādes algoritma."
+    },
+    {
+      "id": "R-02",
+      "status": "increased",
+      "reason": "Rekonstrukcijas loģika kļūst vēl sarežģītāka, jo tagad jāsaskaņo 'atlikušo mēnešu izmaiņa' ar jauno bāzes datuma loģiku bez dienas atņemšanas."
+    },
+    {
+      "id": "R-05",
+      "status": "unchanged",
+      "reason": "Vides parametrs joprojām ir aktuāls kontroles punkts, bet tā ietekme uz jauno loģiku ir netieša (caur 'Ekspluatācijā no' datumu)."
+    },
+    {
+      "id": "R-07",
+      "status": "increased",
+      "reason": "Tā kā jaunā loģika maina datumu par +1 dienu salīdzinājumā ar veco, jebkurš automātisks pārrēķins vēsturiskajām kartītēm mainīs datus, radot nesakritības ar iepriekšējiem periodiem."
+    }
+  ],
+  "summary": {
+    "overall_risk_level": "High",
+    "key_concerns": [
+      "Robežvērtību apstrāde (mēnešu beigas, garie/īsie mēneši) jaunajā loģikā.",
+      "Vēsturisko datu integritāte pēc sistēmas atjaunināšanas.",
+      "Rekonstrukcijas dokumentu XLS importa saderība ar jauno algoritmu.",
+      "Manuāli ievadīto datu aizsardzība pret automātisku pārrakstīšanu."
+    ],
+    "recommendations": [
+      "Izveidot automatizētu testu kopu, kas ietver visus uzdevumā minētos 7 datumu piemērus.",
+      "Nodrošināt, ka jaunā loģika tiek piemērota tikai jauniem dokumentiem vai specifiskas lietotāja darbības rezultātā (poga 'Pārrēķināt'), nevis automātiski atverot kartīti.",
+      "Pārbaudīt PL ĀB (ārpusbilances) abus apakšveidus, jo tie bieži izmanto atšķirīgus dokumentu tipus.",
+      "Dokumentēt izmaiņas lietotāja rokasgrāmatā, uzsverot atšķirību no iepriekšējās versijas loģikas."
+    ]
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "new_risks": [
+    {
+      "id": "NR-01",
+      "description": "Lineārās nolietojuma metodes no atlikušās vērtības read-only lauks 'Ekspluatācijā līdz' liedz lietotājam manuāli koriģēt datumu īpašos gadījumos (piemēram, tiesas procesa dēļ).",
+      "cause": "Testētājs 1 15.11.2024 komentārā norādījis: 'Lin. no atl. v. vienmēr ir read-only, citām var mainīt, atstāt tukšu – nav ietekmēts.' Tas ir projektēts risinājums, nevis kļūda. Taču stāsta prasībā teikts: 'Jāsaglabā iespējas datumu ievadīt manuāli vai atstāt tukšu' – bez izņēmumiem. Lietotājam var rasties situācija (piem., ilgstoša tiesvedība, kavēta nodošana ekspluatācijā), kad viņš vēlas manuāli pārrakstīt aprēķināto datumu, bet metodei lineārā no atlikušās vērtības tas nav iespējams.",
+      "probability": {
+        "value": "Low",
+        "comment": "Situācija ir reta, jo lielākajā daļā gadījumu aprēķinātais datums ir korekts. Lietotājs var izvēlēties citu nolietojuma metodi, ja nepieciešama manuāla kontrole."
+      },
+      "impact": {
+        "value": "Medium",
+        "comment": "Ja lietotājam ir leģitīma vajadzība mainīt datumu, viņš nevar to izdarīt. Risinājums: mainīt nolietojuma metodi uz citu (piem., lineāro no uzskaites vērtības), kas var ietekmēt nolietojuma aprēķinu. Ietekme ir vidēja, jo ir apvedceļš."
+      },
+      "priority": {
+        "value": "Low",
+        "comment": "Zema varbūtība, vidēja ietekme. Risks ir pieņemams, bet jādokumentē kā zināms ierobežojums."
+      },
+      "mitigation": "Produkta īpašniekam jāpapildina lietotāja dokumentācija ar skaidrojumu, ka metodei 'Lineārā no atlikušās vērtības' lauks 'Ekspluatācijā līdz' ir tikai lasāms, jo tas tiek aprēķināts automātiski no nolietojuma normas. Ja nepieciešama manuāla kontrole, lietotājam jāizmanto cita nolietojuma metode (piem., 'Lineārā no uzskaites vērtības')."
+    },
+    {
+      "id": "NR-02",
+      "description": "Rekonstrukcijas XLS imports darbojas korekti, bet imports citiem dokumentu veidiem (Iegāde, Nodošana ekspluatācijā) netika testēts – potenciāla nekonsistence nākotnē.",
+      "cause": "Testētājs 1 apstiprinājis: 'Skatīti dokumenti: Rekonstrukcija, tsk. Rekonstrukcijas xls imports (PL kartītes, NI kartītes); ĀB rekonstrukcijas xls imports'. Netika minēts, ka pārbaudīts arī Iegādes vai Nodošanas ekspluatācijā XLS imports. Ja šiem dokumentu veidiem pastāv atsevišķs XLS imports, tas var nebūt atjaunināts, bet šobrīd netiek lietots.",
+      "probability": {
+        "value": "Low",
+        "comment": "Iespēja, ka lietotājs izmantos ne-testētu XLS importu, ir zema, jo testētājs ir koncentrējies uz rekonstrukciju (stāstā minētais scenārijs). Taču, ja imports pastāv, risks pastāv."
+      },
+      "impact": {
+        "value": "Medium",
+        "comment": "Ja Iegādes XLS imports izmanto veco loģiku (ar -1 dienu), tad importētie dati atšķirsies no manuāli ievadītajiem, radot nekonsistenci."
+      },
+      "priority": {
+        "value": "Low",
+        "comment": "Zema varbūtība, vidēja ietekme. Nepieciešama papildu pārbaude, bet ne kritiska."
+      },
+      "mitigation": "Nākamajā sprintā testētājam 1 jāveic izlases veida pārbaude: izveidot XLS importa failu Iegādes dokumentam ar 3 PL kartītēm un salīdzināt 'Ekspluatācijā līdz' ar manuāli izveidotu dokumentu. Ja konstatē atšķirības, jālabo imports."
+    }
+  ],
+  "updated_risks": [
+    {
+      "id": "R-01",
+      "status": "resolved",
+      "reason": "Testētājs 1 15.11.2024 apstiprinājis: 'v.650.0 #33816 ok – Ekspl. līdz tiek aprēķināts par 1 dienu vairāk atbilstoši prasībām.' Kritiskais risks ir novērsts."
+    },
+    {
+      "id": "R-02",
+      "status": "resolved",
+      "reason": "Rekonstrukcijas loģika labota un apstiprināta. XLS imports rekonstrukcijai pārbaudīts. Risks novērsts."
+    },
+    {
+      "id": "R-03",
+      "status": "resolved",
+      "reason": "Sākotnējā kļūda (lineārā no atlikušās vērtības ar mēneša pēdējo dienu) tika atklāta testēšanā (v.650.0 #33739) un labota (v.650.0 #33816). Testētājs 1 apstiprinājis: 'Pēc pēdējiem labojumiem atlikušo mēnešu aprēķins darbojas korekti.'"
+    },
+    {
+      "id": "R-04",
+      "status": "resolved",
+      "reason": "Testētājs 1 pārbaudījis XLS importu rekonstrukcijai gan PL, gan NI kartītēm. Risks novērsts."
+    },
+    {
+      "id": "R-05",
+      "status": "resolved",
+      "reason": "Testētājs 1 apstiprinājis, ka parametrs attiecas uz 'Ekspluatācijā no', nevis 'līdz', un nav konstatēts blakusefekts. Risks novērsts."
+    },
+    {
+      "id": "R-06",
+      "status": "resolved",
+      "reason": "Testētājs 1 apstiprinājis, ka lineārās no atlikušās vērtības metodei lauks ir read-only (tā ir projektēta uzvedība), citām metodēm var mainīt. Stāsta prasība izpildīta atbilstoši sistēmas arhitektūrai."
+    },
+    {
+      "id": "R-07",
+      "status": "resolved",
+      "reason": "Testētājs 1 pārbaudījis pēc upgrade: 'nav ietekmes uz vēsturiskajiem datiem un atlikušie mēneši tiek aprēķināti atbilstoši.' Risks novērsts."
+    },
+    {
+      "id": "R-08",
+      "status": "resolved",
+      "reason": "Stāsta aprakstā apstiprināts piemērs ar 31.03.+1 mēn.=30.04. Testētājs 1 pārbaudījis vairākas nolietojuma metodes ar dažādiem datumiem. Risks novērsts, lai gan 29.02. gadījums nav tieši minēts, bet tas ir ietverts vispārējā datumu loģikā."
+    },
+    {
+      "id": "R-09",
+      "status": "resolved",
+      "reason": "Testētājs 1 pārbaudījis visus ĀB dokumentu veidus: iekļaušana ekspluatācijā, iekļaušana ar klientu, rekonstrukcija un to XLS importi. Risks novērsts."
+    },
+    {
+      "id": "R-10",
+      "status": "resolved",
+      "reason": "Testētājs 1 apstiprinājis, ka NI kartītes iekļautas testēšanā (Rekonstrukcijas xls imports). Risks novērsts."
+    }
+  ],
+  "summary": {
+    "overall_risk_level": "Low",
+    "key_concerns": [
+      "Lineārās no atlikušās vērtības metodei 'Ekspluatācijā līdz' ir read-only – tas ir projektēts risinājums, bet neatbilst stāsta prasības burtam (\"jāsaglabā iespējas ievadīt manuāli\"). Produkta īpašnieks to ir apstiprinājis kā pieņemamu.",
+      "XLS imports Iegādes un Nodošanas ekspluatācijā dokumentiem netika eksplicīti testēts – tikai rekonstrukcijai. Ja šādi importi pastāv, tie var nebūt atjaunināti.",
+      "29. februāra robežgadījums (garais gads) netika tieši testēts – tikai vispārējā datumu loģika. Praksē risks ir zems, jo datumu aprēķina bibliotēka to apstrādā automātiski."
+    ],
+    "recommendations": [
+      "Produkta īpašniekam 1 jāapstiprina, ka read-only uzvedība metodei 'Lineārā no atlikušās vērtības' ir akceptēta, un jāpapildina lietotāja dokumentācija (pamatllvī_manual.docx) ar šo izņēmumu.",
+      "Testētājam 1 nākamajā regresijas testā jāiekļauj izlases pārbaude Iegādes XLS importam, lai pārliecinātos, ka arī tas izmanto jauno loģiku (bez -1 dienas).",
+      "Lai gan visi riski ir novērsti, ieteicams saglabāt šo risku reģistru kā 'mācību materiālu' līdzīgiem stāstiem nākotnē – īpaši attiecībā uz atlikušo mēnešu aprēķina ietekmi uz nolietojumu (R-03) un vēsturisko datu politiku (R-07)."
+    ]
+  }
+}

@@ -1,0 +1,105 @@
+
+{
+  "new_risks": [
+    {
+      "id": "R-NEW-01",
+      "description": "Lin. no atlikušās vērtības metode ar 'Ekspluatācijā līdz' mēneša pēdējā dienā — kļūda atlikušo mēnešu aprēķinā nav pilnībā apstiprināta visiem robežgadījumiem",
+      "cause": "Testētāja komentārā versijā 650.0 #33739 fiksēta konkrēta kļūda: PL Ekspl. no = 31.10.2024, ekspl. līdz = 31.10.2026 — pirmajā mēnesī atlikušo mēnešu izmaiņa = 0, pēdējā mēnesī atlikušie mēneši = 1, lai gan dok.dat = ekspl.līdz dat. Programmētājs 2 skaidro, ka atlikušo mēnešu aprēķinā bija mākslīga korekcija '–1 diena', kas saistīta ar 'Ekspluatācijā līdz' loģiku. #33816 marķēts kā 'ok', taču testētājs norāda uz niansēm ar lin. no uzsk. v. un lūžņu vērtību, kuras aprakstītas citā pieteikumā.",
+      "probability": {
+        "value": "Medium",
+        "comment": "Kļūda #33739 tika fiksēta un labota (#33816 ok), taču testētājs eksplicīti norāda uz neatrisinātām niansēm (lin. no uzsk. v. + lūžņu vērtība), kas piesaistītas citam pieteikumam ārpus šī stāsta. Risks, ka kāds robežgadījums paliek nepamanīts, ir reāls."
+      },
+      "impact": {
+        "value": "High",
+        "comment": "Lin. no atlikušās vērtības metode ir izmantota aktīvi. Ja pirmā vai pēdējā mēneša nolietojums tiek aprēķināts nepareizi, PL pilnīgas norakstīšanas datums nobīdās, radot nekorektus finanšu pārskatus un grāmatojumus."
+      },
+      "priority": {
+        "value": "Medium",
+        "comment": "Galvenā kļūda (#33739) ir novērsta un apstiprināta (#33816). Risks attiecas uz robežgadījumiem, kuri piesaistīti atsevišķam pieteikumam ārpus šī stāsta — tie jāseko atsevišķi, bet nav bloķējoši 650.1 izlaišanai."
+      },
+      "mitigation": "Sekot līdzi atsevišķajam pieteikumam par lin. no uzsk. v. + lūžņu vērtību niansēm, ko testētājs piesaistījis stāstam. Pārliecināties, ka tas ir prioritizēts nākamā sprint backlog ietvaros un nav atstāts nepamanīts."
+    },
+    {
+      "id": "R-NEW-02",
+      "description": "R-08 daļēji neatrisināts — 29.02. ne-bisestgada robežgadījums nav eksplicīti apstiprināts testēšanā",
+      "cause": "Risku reģistrā R-08 statuss ir 'NOVĒRSTS', taču testētāja komentārs norāda: '31.03.+1 mēn.=30.04. apstiprināts. Citas robežas (29.02.) nav tieši apstiprinātas, taču metožu tests aptver dažādus gadījumus.' Formulējums 'nav tieši apstiprinātas' un 'aptver dažādus gadījumus' nav ekvivalents eksplicītai pārbaudei.",
+      "probability": {
+        "value": "Low",
+        "comment": "Vispārējais datuma aprēķins ir pārbaudīts ar vairākām metodēm un dokumentu veidiem. 29.02. gadījums ir reti sastopams (reizi 4 gados) un datuma normalizācijas bibliotēkas parasti apstrādā to korekti."
+      },
+      "impact": {
+        "value": "Medium",
+        "comment": "Ja 29.02. ne-bisestgadā datuma normalizācija nav implementēta korekti, PL ar iegādes datumu 29.02. bisestgadā un 1 gada normu saņems neeksistējošu datumu vai runtime kļūdu nākamajā gadā."
+      },
+      "priority": {
+        "value": "Low",
+        "comment": "Zema varbūtība (gadījums rodas reizi 4 gados) kombinācijā ar vidēju ietekmi. Nav bloķējošs, bet ieteicams verificēt pirms nākamās 650.1 versijas izlaišanas."
+      },
+      "mitigation": "Pirms 650.1 galīgās izlaišanas pievienot vienu eksplicītu testpiemēru: PL iegādes datums 29.02.2024 + 1 gads = 28.02.2025. Testētājs 1 to var verificēt kā nelielu papildinājumu esošajam testēšanas protokolam."
+    }
+  ],
+  "updated_risks": [
+    {
+      "id": "R-01",
+      "status": "resolved",
+      "reason": "Programmētājs 2 noņēma '–1 dienas' korekciju. Testētājs 1 apstiprinājis 15.11.2024 (v.650.0 #33816 ok): skatīti Iegāde, Nodošana ekspluatācijā, Rekonstrukcija, ĀB dokumenti — visi darbojas korekti."
+    },
+    {
+      "id": "R-02",
+      "status": "resolved",
+      "reason": "Rekonstrukcijas loģika labota, atlikušo mēnešu izmaiņa iekļauta pareizi. Testētājs 1 apstiprinājis ĀB rekonstrukciju un rekonstrukcijas XLS importu (#33816 ok)."
+    },
+    {
+      "id": "R-03",
+      "status": "resolved",
+      "reason": "Kļūda #33739 (lin. no atl. v. + mēneša pēdējā diena — atlikušo mēn. izmaiņa = 0 pirmajā mēnesī) fiksēta un labota Programmētāja 2 papildu labojumos. Testētājs 1 apstiprinājis #33816 ok. Paliek neliels atlikušais risks R-NEW-01 kontekstā."
+    },
+    {
+      "id": "R-04",
+      "status": "resolved",
+      "reason": "Testētājs 1 pārbaudīja XLS importu rekonstrukcijai gan PL kartīšu, gan NI kartīšu kontekstā. Apstiprinājums 15.11.2024."
+    },
+    {
+      "id": "R-05",
+      "status": "resolved",
+      "reason": "Apstiprināts, ka parametrs 'Eksp. datuma aizpilde PL iegādē' attiecas tikai uz lauku 'Ekspluatācijā no' un nav ietekmēts ar šo stāstu. Nav blakusefektu."
+    },
+    {
+      "id": "R-06",
+      "status": "resolved",
+      "reason": "Precizēts: lin. no atl. v. metodei 'Ekspluatācijā līdz' lauks vienmēr ir read-only (projektēts tā, nevis kļūda). Citām metodēm lauku var mainīt vai atstāt tukšu. Testētājs 1 apstiprinājis 15.11.2024."
+    },
+    {
+      "id": "R-07",
+      "status": "resolved",
+      "reason": "Pārbaudīts pēc upgrade — vēsturiskie 'Ekspluatācijā līdz' dati nav pārrēķināti. Atlikušie mēneši aprēķinās atbilstoši jaunajai loģikai. Testētājs 1 apstiprinājis 15.11.2024."
+    },
+    {
+      "id": "R-08",
+      "status": "decreased",
+      "reason": "Galvenais gadījums (31.03.+1 mēn.=30.04.) apstiprināts kā korekts. Statuss nav 'resolved', jo testētājs eksplicīti norāda, ka 29.02. robežgadījums nav tieši apstiprināts — skat. R-NEW-02."
+    },
+    {
+      "id": "R-09",
+      "status": "resolved",
+      "reason": "Testētājs 1 pārbaudīja visus ĀB apakšveidus: ĀB iekļaušana ekspluatācijā, ĀB iekļaušana ekspluatācijā ar klientu, ĀB rekonstrukcija, tsk. ĀB rekonstrukcijas XLS imports. Apstiprinājums 15.11.2024."
+    },
+    {
+      "id": "R-10",
+      "status": "resolved",
+      "reason": "Testētājs 1 iekļāva NI kartītes testēšanā: rekonstrukcijas XLS imports NI kartītēm pārbaudīts un apstiprināts 15.11.2024."
+    }
+  ],
+  "summary": {
+    "overall_risk_level": "Low",
+    "key_concerns": [
+      "Lin. no atlikušās vērtības metode ar lūžņu vērtību — testētājs norāda uz niansēm, kas piesaistītas atsevišķam pieteikumam ārpus šī stāsta (R-NEW-01). Jāseko līdzi, lai tās netiktu pazaudētas starp sprintiem.",
+      "29.02. ne-bisestgada robežgadījums nav eksplicīti apstiprināts testēšanā — testētāja formulējums 'nav tieši apstiprinātas' norāda uz potenciālu nepilnību (R-NEW-02, R-08)."
+    ],
+    "recommendations": [
+      "Pārliecināties, ka atsevišķais pieteikums par lin. no uzsk. v. + lūžņu vērtību niansēm ir reģistrēts backlog un prioritizēts — tas nav šī stāsta ietvaros, bet izriet no tā testēšanas.",
+      "Testētājs 1 pirms 650.1 izlaišanas pievieno vienu eksplicītu testpiemēru 29.02.2024 + 1 gads = 28.02.2025, lai R-08 varētu marķēt kā pilnībā novērstu.",
+      "Stāstu marķēt kā 'Done' ar piezīmi, ka 9 no 10 riskiem ir pilnībā novērsti, R-08 ir samazināts, un R-NEW-01 tiek sekots atsevišķa pieteikuma ietvaros."
+    ]
+  }
+}

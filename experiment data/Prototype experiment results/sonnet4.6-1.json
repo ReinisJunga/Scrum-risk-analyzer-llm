@@ -1,0 +1,146 @@
+{
+  "new_risks": [
+    {
+      "id": "R-11",
+      "description": "Jaunā aprēķina loģika (bez '-1 dienas') rada nekonsekvenci ar esošajiem PL, kuriem 'Ekspluatācijā līdz' datums jau ir aprēķināts pēc vecās loģikas",
+      "cause": "Pēc koda izmaiņas visi jaunie aprēķini atgriezīs datumu par 1 dienu vēlāk nekā esošie PL kartīšu ieraksti. Tas rada situāciju, kur vienā sistēmā pastāv divi dažādi aprēķina principi – vēsturiskie PL ar 'norma-1 diena' un jaunie ar 'norma'.",
+      "probability": {
+        "value": "High",
+        "comment": "Katrs PL, kas iegādāts pirms izmaiņas, satur datumu pēc vecās loģikas. Sistēmā var būt simtiem vai tūkstošiem šādu kartīšu. Nekonsekvence ir garantēta, ja nav migrācijas skripta."
+      },
+      "impact": {
+        "value": "High",
+        "comment": "Nolietojuma aprēķins, atskaites (Pamatlīdzekļu bilance, Apgrozījums, Nolietojums par periodu) un nodokļu aprēķini var sniegt atšķirīgus rezultātus atkarībā no tā, vai PL kartīte ir veca vai jauna. Revīzijas un grāmatvedības pārbaudes var atklāt nekonsekvenci."
+      },
+      "priority": {
+        "value": "High",
+        "comment": "Ietekme uz finanšu datiem un nodokļu aprēķiniem kombinācijā ar augstu iespējamību padara šo risku par augstu prioritāti. Jārisina pirms izlaišanas."
+      },
+      "mitigation": "Produkta īpašniekam pirms izlaišanas jādefinē skaidra politika vēsturiskajiem datiem: vai esošie PL datumi tiek pārrēķināti (migrācijas skripts) vai paliek nemainīgi. Lēmums jādokumentē. Ja datumi netiek migrēti, jāpievieno piezīme lietotāja dokumentācijā par izmaiņu spēkā stāšanās datumu. Testēšanā jāpārbauda, ka upgrade neiedarbina automātisku pārrēķinu esošajām kartītēm."
+    },
+    {
+      "id": "R-12",
+      "description": "Mēneša beigu datumu aprēķins (31. + 1 mēnesis = 30.) netiek vienādi apstrādāts visās 5 dokumenta pamatformās",
+      "cause": "Uzdevuma aprakstā ir norādīts piemērs: 31.03 + 1 mēnesis = 30.04 (neeksistējošs datums tiek noapaļots uz mēneša beigām). Šī loģika var būt implementēta atšķirīgi dažādos dokumentu tipos (NodEksp, PLIE, PLRE, PL ĀB), ja katrs izmanto savu datuma aprēķina metodi, nevis kopīgu funkciju.",
+      "probability": {
+        "value": "Medium",
+        "comment": "Risks ir reāls, ja nav centralizētas datuma aprēķina funkcijas. Ja visas 5 formas izmanto vienu kopīgu metodi, risks ir zems. Bez koda pārbaudes iespējamība novērtēta kā vidēja."
+      },
+      "impact": {
+        "value": "High",
+        "comment": "Nepareizs 'Ekspluatācijā līdz' datums tieši ietekmē nolietojuma aprēķina periodu, atlikušo mēnešu skaitu un nodokļu aprēķinus. Atšķirīga uzvedība dažādos dokumentu tipos rada neparedzamu sistēmas uzvedību un grūti atklājamas kļūdas."
+      },
+      "priority": {
+        "value": "High",
+        "comment": "Kombinācija ar R-01 un R-08 – šis risks ir to konkretizācija attiecībā uz implementācijas vienotību. Jāpārbauda pirms merge."
+      },
+      "mitigation": "Koda pārskatīšanā (code review) jāpārliecinās, ka visas 5 dokumenta pamatformas izmanto vienu un to pašu datuma aprēķina funkciju/metodi. Testēšanā jāpārbauda 31.01+1 mēn., 31.03+1 mēn., 31.10+1 mēn. katrā no 5 dokumentu veidiem atsevišķi, nevis tikai vienā."
+    },
+    {
+      "id": "R-13",
+      "description": "Bisestgada robežgadījums (29.02. + 1 gads) nav iekļauts uzdevuma piemēros un var tikt nepamanīts testēšanā",
+      "cause": "Uzdevuma aprakstā ir norādīti gada aprēķina piemēri (15.03.2024+1 gads = 15.03.2025 u.c.), bet nav piemēra ar 29.02. bisestgadā. Ja norma ir 1 gads un PL iegādāts 29.02.2024 (bisestgads), tad 29.02.2025 neeksistē – sistēmai jāapstrādā šis gadījums.",
+      "probability": {
+        "value": "Medium",
+        "comment": "Bisestgads notiek reizi 4 gados, bet PL kartītes tiek veidotas pastāvīgi. Ja sistēmā ir PL ar iegādes datumu 29.02., risks ir reāls. Testēšanā šis gadījums bieži tiek izlaists, jo nav minēts prasībās."
+      },
+      "impact": {
+        "value": "Medium",
+        "comment": "Nepareizs datums vai sistēmas kļūda (exception) 29.02. gadījumā ietekmē konkrētu PL kartīti un tās nolietojuma aprēķinu. Ietekme ir lokāla, bet var izraisīt sistēmas kļūdu, kas bloķē dokumenta saglabāšanu."
+      },
+      "priority": {
+        "value": "Medium",
+        "comment": "Iespējamība ir vidēja (gadījums ir reti, bet reāls), ietekme ir vidēja. Prioritāte vidēja – jāpārbauda testēšanā, bet nav kritiski pirms merge."
+      },
+      "mitigation": "Testēšanas plānā jāpievieno testpiemērs: iegādes datums 29.02.2024 (bisestgads) + norma 1 gads. Jāpārbauda, vai sistēma atgriež 28.02.2025 vai 01.03.2025 (jādefinē prasībās) un vai nerodas sistēmas kļūda. Testētājs 1 jāinformē par šo gadījumu."
+    },
+    {
+      "id": "R-14",
+      "description": "PL ĀB iekļaušana ekspluatācijā ar kategoriju 'ĀB rekonstrukcija' izmanto rekonstrukcijas loģiku, bet var tikt apstrādāta kā parastā iekļaušana",
+      "cause": "Uzdevuma aprakstā norādīts, ka PL ĀB dokumentam ir divas kategorijas info blokā: 'ĀB rekonstrukcija' un 'PL ĀB iekļaušana ekspluatācijā'. Rekonstrukcijas loģika (norma + atlikušo mēnešu izmaiņa) atšķiras no parastās loģikas. Risks, ka 'ĀB rekonstrukcija' kategorija netiek atpazīta kā rekonstrukcija un tiek aprēķināta pēc vienkāršās formulas.",
+      "probability": {
+        "value": "Medium",
+        "comment": "Šis ir specifisks gadījums, kas minēts uzdevuma 5. punktā. Ja implementācijā nav eksplicīti apstrādāta 'ĀB rekonstrukcija' kategorija kā rekonstrukcijas loģikas gadījums, kļūda ir iespējama. Iespējamība vidēja, jo tas ir dokumentēts prasībās."
+      },
+      "impact": {
+        "value": "High",
+        "comment": "Ja 'ĀB rekonstrukcija' tiek aprēķināta bez atlikušo mēnešu izmaiņas, 'Ekspluatācijā līdz' datums būs nepareizs. Tas ietekmē ārpusbilances PL nolietojuma aprēķinu un atskaites par ārpusbilances pamatlīdzekļiem."
+      },
+      "priority": {
+        "value": "High",
+        "comment": "Augsta ietekme kombinācijā ar vidēju iespējamību un faktu, ka šis gadījums ir eksplicīti minēts uzdevumā kā jāpārbauda, padara to par augstu prioritāti."
+      },
+      "mitigation": "Testēšanā jāpārbauda abas PL ĀB kategorijas atsevišķi: 'PL ĀB iekļaušana ekspluatācijā' (parastā loģika) un 'ĀB rekonstrukcija' (rekonstrukcijas loģika ar atlikušo mēnešu izmaiņu). Koda pārskatīšanā jāpārliecinās, ka 'ĀB rekonstrukcija' kategorija tiek identificēta un apstrādāta ar rekonstrukcijas aprēķina loģiku."
+    }
+  ],
+  "updated_risks": [
+    {
+      "id": "R-01",
+      "status": "increased",
+      "reason": "Uzdevuma apraksts precizē, ka izmaiņa ir vienkārša (noņem '-1 dienu'), taču tas attiecas uz 5 dažādiem dokumentu pamatveidiem un 3 kartīšu tipiem. Uzdevuma piemēri apstiprina, ka mēneša beigu noapaļošana (31.03+1 mēn.=30.04) ir daļa no prasībām, kas palielina testēšanas apjomu un kļūdu risku. Risks paliek KRITISKS un kļūst aktuālāks, jo tagad ir skaidrs implementācijas apjoms."
+    },
+    {
+      "id": "R-02",
+      "status": "increased",
+      "reason": "Uzdevuma apraksts apstiprina, ka rekonstrukcijas loģika ir atšķirīga (norma + atlikušo mēnešu izmaiņa, bez '-1 dienas'). Papildus tam, 'ĀB rekonstrukcija' kategorija PL ĀB dokumentā arī izmanto rekonstrukcijas loģiku, kas paplašina testēšanas apjomu. Risks paliek AUGSTS."
+    },
+    {
+      "id": "R-03",
+      "status": "increased",
+      "reason": "Uzdevuma apraksts apstiprina, ka izmaiņa ietekmē 'Ekspluatācijā līdz' lauku, kas tieši ietekmē atlikušo mēnešu aprēķinu nolietojuma dokumentos. Risks paliek AUGSTS un kļūst aktuālāks, jo tagad ir skaidrs, ka izmaiņa ietekmē visus 5 dokumentu veidus."
+    },
+    {
+      "id": "R-04",
+      "status": "unchanged",
+      "reason": "Uzdevuma apraksta 4. punkts eksplicīti pieprasa pārbaudīt XLS importu rekonstrukcijai. Risks paliek VIDĒJS un nav mainījies – testēšanas prasība ir apstiprināta."
+    },
+    {
+      "id": "R-05",
+      "status": "unchanged",
+      "reason": "Uzdevuma apraksts apstiprina, ka parametrs 'Ekspluatācijā datuma aizpilde PL iegādē' jāpārbauda, bet norāda, ka 'ietekmei nevajadzētu būt'. Risks paliek VIDĒJS – testēšanas prasība ir apstiprināta, bet sagaidāmā ietekme ir zema."
+    },
+    {
+      "id": "R-06",
+      "status": "unchanged",
+      "reason": "Uzdevuma apraksts eksplicīti norāda: 'Jāsaglabā iespēja datumu ievadīt manuāli vai atstāt tukšu.' Risks paliek VIDĒJS un testēšanas prasība ir apstiprināta."
+    },
+    {
+      "id": "R-07",
+      "status": "increased",
+      "reason": "Uzdevuma apraksts nemin migrācijas politiku vēsturiskajiem datiem. Tas apstiprina, ka šis risks nav adresēts prasībās. Jaunais risks R-11 ir šī riska konkretizācija. R-07 paliek AUGSTS un kļūst aktuālāks."
+    },
+    {
+      "id": "R-08",
+      "status": "increased",
+      "reason": "Uzdevuma piemēri apstiprina mēneša beigu noapaļošanas loģiku (31.03+1 mēn.=30.04), bet nepiemin bisestgada gadījumu (29.02+1 gads). Tas apstiprina, ka robežgadījumi nav pilnībā aptverti prasībās. Jaunais risks R-13 adresē bisestgada gadījumu. R-08 paliek AUGSTS."
+    },
+    {
+      "id": "R-09",
+      "status": "increased",
+      "reason": "Uzdevuma apraksta 5. punkts apstiprina, ka PL ĀB dokumentam ir divas kategorijas ('ĀB rekonstrukcija' un 'PL ĀB iekļaušana ekspluatācijā'), kas izmanto atšķirīgu aprēķina loģiku. Jaunais risks R-14 adresē šo specifisko gadījumu. R-09 paliek VIDĒJS, bet kļūst aktuālāks."
+    },
+    {
+      "id": "R-10",
+      "status": "unchanged",
+      "reason": "Uzdevuma apraksts apstiprina, ka izmaiņa attiecas arī uz Nemateriālo ieguldījumu kartītēm. Risks paliek VIDĒJS un testēšanas prasība ir apstiprināta."
+    }
+  ],
+  "summary": {
+    "overall_risk_level": "High",
+    "key_concerns": [
+      "Vēsturisko datu nekonsekvence (R-11, R-07): Pēc izmaiņas sistēmā pastāvēs divi dažādi aprēķina principi – vecie PL ar 'norma-1 diena' un jaunie ar 'norma'. Nav definēta migrācijas politika.",
+      "Implementācijas vienotība 5 dokumentu tipos (R-12, R-01): Mēneša beigu noapaļošanas loģika (31.03+1 mēn.=30.04) jānodrošina vienādi visos 5 dokumentu pamatveidos, izmantojot kopīgu aprēķina funkciju.",
+      "PL ĀB 'ĀB rekonstrukcija' kategorija (R-14, R-09): Šī kategorija izmanto rekonstrukcijas loģiku (ar atlikušo mēnešu izmaiņu), kas atšķiras no parastās iekļaušanas ekspluatācijā loģikas. Risks, ka tā tiek apstrādāta nepareizi.",
+      "Bisestgada robežgadījums (R-13, R-08): 29.02 + 1 gads nav iekļauts uzdevuma piemēros un var tikt nepamanīts testēšanā.",
+      "Rekonstrukcijas loģikas sarežģītība (R-02): Rekonstrukcijas aprēķins (norma + atlikušo mēnešu izmaiņa) ir sarežģītāks un attiecas arī uz PL ĀB 'ĀB rekonstrukcija' kategoriju."
+    ],
+    "recommendations": [
+      "Pirms merge: Produkta īpašniekam jādefinē un jādokumentē politika vēsturiskajiem datiem – vai esošie PL 'Ekspluatācijā līdz' datumi tiek migrēti vai paliek nemainīgi. Šis lēmums jāpieņem pirms izlaišanas.",
+      "Pirms merge (code review): Jāpārliecinās, ka visas 5 dokumentu pamatformas (NodEksp, PLIE, PLRE, PL ĀB iekļaušana, PL ĀB rekonstrukcija) izmanto vienu centralizētu datuma aprēķina funkciju, nevis katrs savu implementāciju.",
+      "Testēšana – robežgadījumi: Testēšanas plānā jāpievieno: (1) 31.01+1 mēn., 31.03+1 mēn., 31.10+1 mēn. katrā no 5 dokumentu veidiem; (2) 29.02.2024+1 gads (bisestgads); (3) 31.12.2024+1 gads.",
+      "Testēšana – PL ĀB: Jātestē abas PL ĀB kategorijas atsevišķi ar dažādiem datumiem, pārliecinoties, ka 'ĀB rekonstrukcija' izmanto rekonstrukcijas loģiku ar atlikušo mēnešu izmaiņu.",
+      "Testēšana – XLS imports: Jāpārbauda XLS imports rekonstrukcijai (uzdevuma 4. punkts), pārliecinoties, ka imports izmanto to pašu centralizēto aprēķina funkciju.",
+      "Testēšana – manuāls datums un vides parametrs: Jāpārbauda manuāli ievadīta datuma saglabāšana un vides parametra 'Ekspluatācijā datuma aizpilde PL iegādē' abi varianti ('Aizpilda, ja tukšs' un 'Aizpilda vienmēr')."
+    ]
+  }
+}

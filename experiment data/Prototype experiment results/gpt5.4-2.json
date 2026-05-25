@@ -1,0 +1,145 @@
+{
+  "new_risks": [
+    {
+      "id": "NR-01",
+      "description": "Aprēķina loģikas maiņa var netikt vienādi ieviesta visos uzdevumā minētajos dokumentu pamatveidos un kartīšu tipos.",
+      "cause": "Uzdevums attiecas uz Pamatlīdzekļu, Nemateriālo ieguldījumu un PL ārpusbilances kartītēm, kā arī uz vairākiem dokumentu pamatveidiem (Nodošana ekspluatācijā, Iegāde, Rekonstrukcija, XLS imports, PL ĀB iekļaušana ekspluatācijā ar divām kategorijām).",
+      "probability": {
+        "value": "Medium",
+        "comment": "Ieviešanas apjoms ir plašs un skar vairākus ieejas punktus, taču daļa no tiem jau ir identificēti uzdevuma tekstā."
+      },
+      "impact": {
+        "value": "High",
+        "comment": "Ja loģika atšķirsies starp dokumentiem vai kartīšu tipiem, vienam un tam pašam biznesa gadījumam var veidoties atšķirīgs lauks 'Ekspluatācijā līdz'. Tas ietekmēs kartīšu datu konsekvenci, turpmāku nolietojuma interpretāciju un lietotāju uzticēšanos rezultātam."
+      },
+      "priority": {
+        "value": "High",
+        "comment": "Plašs tvērums kopā ar augstu datu nekonsekvences ietekmi padara šo risku prioritāru."
+      },
+      "mitigation": "Sprinta laikā definēt vienotu akcepta testu matricu pa visiem uzdevumā minētajiem kartīšu tipiem un dokumentu pamatveidiem; Definition of Done iekļaut pārbaudi, ka visos šajos ieejas punktos tiek iegūts identisks rezultāts vienādiem ievaddatiem."
+    },
+    {
+      "id": "NR-02",
+      "description": "Var rasties neskaidrība par to, kurš datums jāizmanto kā aprēķina sākumpunkts dažādos dokumentos.",
+      "cause": "Uzdevumā minēti piemēri ar iegādes datumu, bet konteksts apraksta arī lauku 'Ekspluatācijā no' un parametrus, kas ietekmē tā aizpildi; nav atsevišķi precizēts sākuma datums katram dokumenta pamatveidam.",
+      "probability": {
+        "value": "Medium",
+        "comment": "Uzdevuma tekstā ir piemēri, bet tie neaptver atsevišķi katru pamatveidu ar precīzu sākuma datuma definīciju."
+      },
+      "impact": {
+        "value": "High",
+        "comment": "Nepareizi izvēlēts sākuma datums radīs sistemātiski nepareizu 'Ekspluatācijā līdz' aprēķinu. Ietekme būs tieša uz kartīšu datiem un netieša uz turpmāko uzskaiti un pārbaudēm."
+      },
+      "priority": {
+        "value": "High",
+        "comment": "Neskaidra biznesa interpretācija var radīt kļūdu pat tad, ja implementācija tehniski ir korekta."
+      },
+      "mitigation": "Pirms izstrādes sprinta refinement laikā fiksēt īsu lēmumu tabulu: katram dokumenta pamatveidam norādīt, no kura lauka tiek rēķināts 'Ekspluatācijā līdz'; pievienot šo tabulu stāsta akcepta kritērijiem."
+    },
+    {
+      "id": "NR-03",
+      "description": "Manuāli atstāta tukša lauka un automātiskā aprēķina savstarpējā precedence var tikt interpretēta atšķirīgi dažādos scenārijos.",
+      "cause": "Uzdevums prasa saglabāt iespēju datumu ievadīt manuāli vai atstāt tukšu, vienlaikus mainot automātisko aprēķinu vairākos dokumentos.",
+      "probability": {
+        "value": "Medium",
+        "comment": "Prasība ir skaidri minēta, bet nav detalizēti aprakstīts, kurā brīdī automātika drīkst aizpildīt lauku un kad tai tas nav jādara."
+      },
+      "impact": {
+        "value": "Medium",
+        "comment": "Nepareiza precedence radīs vai nu nevēlamu pārrakstīšanu, vai nepamatoti neaizpildītu lauku. Tas ietekmēs datu kvalitāti un lietotāju darbu, bet skars galvenokārt konkrētus scenārijus."
+      },
+      "priority": {
+        "value": "Medium",
+        "comment": "Ietekme ir būtiska, taču šis risks ir šaurāks nekā pamataprēķina loģikas kļūda."
+      },
+      "mitigation": "Izveidot explicit testscenārijus trim gadījumiem: lauks tukšs, lauks aizpildīts manuāli pirms dokumenta izpildes, lauks atstāts tukšs pēc dokumenta labošanas; sprinta demo laikā parādīt visus trīs scenārijus."
+    },
+    {
+      "id": "NR-04",
+      "description": "PL ĀB dokumenta info bloka divu kategoriju apstrāde var tikt ieviesta nevienādi vai viena kategorija var palikt neaptverta.",
+      "cause": "Uzdevums īpaši norāda, ka PL ĀB iekļaušanā ekspluatācijā ir divas kategorijas dokumenta info blokā: ĀB rekonstrukcija un PL ĀB iekļaušana ekspluatācijā.",
+      "probability": {
+        "value": "Medium",
+        "comment": "Šis ir specifisks izņēmuma gadījums, kuru viegli palaist garām, ja testēšana koncentrējas uz standarta PL plūsmu."
+      },
+      "impact": {
+        "value": "Medium",
+        "comment": "Kļūda ietekmēs ārpusbilances kartītes tikai attiecīgajos scenārijos, taču radīs nekonsekventu uzvedību starp divām vienas plūsmas kategorijām."
+      },
+      "priority": {
+        "value": "Medium",
+        "comment": "Risks ir konkrēts un pārbaudāms, bet ietekmes tvērums ir ierobežotāks nekā vispārējai aprēķina loģikai."
+      },
+      "mitigation": "Atsevišķi sadalīt testus un subtaskus abām ĀB kategorijām; sprinta boardā uzturēt tās kā divus redzamus pārbaudes punktus, nevis vienu kopīgu uzdevumu."
+    }
+  ],
+  "updated_risks": [
+    {
+      "id": "R-01",
+      "status": "increased",
+      "reason": "Uzdevums tieši maina pamataprēķina loģiku laukam 'Ekspluatācijā līdz', noņemot '-1 diena'. Tas ir galvenais riska avots un šī riska aktualitāte pieaug, jo izmaiņa skar vairākus dokumentu pamatveidus un kartīšu tipus."
+    },
+    {
+      "id": "R-02",
+      "status": "increased",
+      "reason": "Rekonstrukcijas loģika ir saglabāta kā atsevišķs īpašs gadījums, tikai bez '-1 diena'. Tā joprojām ir sarežģītāka par pārējiem scenārijiem, turklāt uzdevumā papildus minēts arī iespējamais XLS importa scenārijs rekonstrukcijai."
+    },
+    {
+      "id": "R-03",
+      "status": "increased",
+      "reason": "Lauka 'Ekspluatācijā līdz' aprēķina izmaiņas var ietekmēt atlikušā termiņa interpretāciju, īpaši jo uzdevums attiecas arī uz rekonstrukciju un dažādiem kartīšu tipiem."
+    },
+    {
+      "id": "R-04",
+      "status": "increased",
+      "reason": "Uzdevumā ir tieši norādīts, ka jāpārbauda XLS imports un īpaši minēts, ka tas iespējams attiecas uz rekonstrukciju. Tas padara risku par tieši aktuālu."
+    },
+    {
+      "id": "R-05",
+      "status": "unchanged",
+      "reason": "Uzdevums norāda, ka ietekmei uz parametru 'Ekspl. Datuma aizpilde PL iegādē' nevajadzētu būt, tomēr tas jāpārbauda. Risks saglabājas, bet nekļūst mazāks, jo izmaiņas notiek blakus šai loģikai."
+    },
+    {
+      "id": "R-06",
+      "status": "increased",
+      "reason": "Uzdevumā skaidri prasīts saglabāt iespēju datumu ievadīt manuāli vai atstāt tukšu. Tas nozīmē, ka manuālas vērtības nepārrakstīšanas risks ir tieši centrāls šīs izmaiņas pieņemšanai."
+    },
+    {
+      "id": "R-07",
+      "status": "unchanged",
+      "reason": "Uzdevumā nav sniegta jauna informācija par upgrade vai vēsturisko datu apstrādes politiku. Risks paliek aktuāls, bet nav pamata secināt, ka tas būtu palielinājies vai samazinājies."
+    },
+    {
+      "id": "R-08",
+      "status": "increased",
+      "reason": "Uzdevuma piemēri tieši izmanto mēneša beigu datumus un neeksistējoša datuma normalizāciju, piemēram, 31.03 + 1 mēnesis = 30.04. Tas padara robeždatumu risku vēl aktuālāku."
+    },
+    {
+      "id": "R-09",
+      "status": "increased",
+      "reason": "Uzdevums tieši apstiprina, ka PL ĀB iekļaušanā ekspluatācijā ir divas kategorijas, kuras jāņem vērā. Tādēļ risks par nepilnīgu aptveri kļūst aktuālāks."
+    },
+    {
+      "id": "R-10",
+      "status": "increased",
+      "reason": "Uzdevumā ir tieši pateikts, ka izmaiņas attiecas arī uz Nemateriālo ieguldījumu kartītēm. Tas palielina risku, ka testēšana, fokusējoties uz PL kartītēm, NI scenārijus izlaidīs."
+    }
+  ],
+  "summary": {
+    "overall_risk_level": "High",
+    "key_concerns": [
+      "Galvenā izmaiņa ir centrālajā datuma aprēķina loģikā laukam 'Ekspluatācijā līdz', un tā skar vairākus dokumentu pamatveidus un trīs kartīšu tipus.",
+      "Rekonstrukcijas scenārijs paliek atsevišķs un sarežģītāks par pārējiem, īpaši kombinācijā ar iespējamo XLS importu.",
+      "Robeždatumu apstrāde ir kritiska, jo uzdevums tieši balstās uz mēneša beigu un gada pārejas piemēriem.",
+      "Pastāv atkarība no korektas prasību interpretācijas par sākuma datumu un no tā, lai manuāla/tukša lauka uzvedība netiktu izjaukta.",
+      "Testēšanas apjomā obligāti jāietver NI kartītes un abas PL ĀB kategorijas, citādi pārklājums būs nepilnīgs."
+    ],
+    "recommendations": [
+      "Izveidot vienotu testu matricu pa visiem minētajiem dokumentu pamatveidiem un kartīšu tipiem, ar atsevišķu kolonnu manuālai, tukšai un automātiski aizpildītai vērtībai.",
+      "Refinement vai sprinta sākumā fiksēt skaidru biznesa noteikumu tabulu, no kura datuma katrā pamatveidā tiek rēķināts 'Ekspluatācijā līdz'.",
+      "Atsevišķi izveidot robežvērtību testus vismaz piemēriem ar 31.03, 30.04, 29.02, 28.02 un 31.12.",
+      "Neapvienot PL ĀB scenārijus vienā testā; pārbaudīt abas info bloka kategorijas atsevišķi.",
+      "Definition of Done papildināt ar prasību pārbaudīt XLS importa scenāriju, rekonstrukciju, NI kartītes un to, ka manuāla vai tukša vērtība netiek nevēlami pārrakstīta."
+    ]
+  }
+}

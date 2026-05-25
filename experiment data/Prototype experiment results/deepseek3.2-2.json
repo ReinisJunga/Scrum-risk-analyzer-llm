@@ -1,0 +1,162 @@
+{
+  "new_risks": [
+    {
+      "id": "NR-01",
+      "description": "Aprēķinātā datums 'Ekspluatācijā līdz' var kļūt neeksistējošs (piem., 31.04.) un sistēma var nepareizi to koriģēt uz 30.04., radot datumu pārrakstīšanas risku.",
+      "cause": "Loģika mainās uz 'norma spēkā no + norma', kas var radīt neeksistējošus datumu kombinācijas (31.04., 31.06. u.c.). Sistēmas datumu korekcijas algoritms var nebūt pilnīgs.",
+      "probability": {
+        "value": "Medium",
+        "comment": "Riska iestāšanās varbūtība ir vidēja, jo stāstā ir minēts piemērs ar 31.03.+1 mēnesis=30.04., kas norāda uz datumu korekcijas mehānisma eksistēšanu, bet nav garantēts, ka tas darbojas visām robežvērtībām (31.01., 31.05., 31.07., 31.08., 31.10., 31.12.)."
+      },
+      "impact": {
+        "value": "High",
+        "comment": "Ietekme ir augsta, jo nepareizs datums var izraisīt: 1) nolietojuma aprēķinu kļūdas (nolietojums var sākties/stāties pāragri/vēlu), 2) pamatlīdzekļu statusu kļūdas (ekspluatācijā līdz datums var būt nepareizs), 3) atskaites datu nekonsekvenci."
+      },
+      "priority": {
+        "value": "High",
+        "comment": "Prioritāte ir augsta, jo risks ir tieši saistīts ar uzdevuma kodoloģiku, ietekmē pamatlīdzekļu uzskaites pamatdatus un var izraisīt finanšu kļūdas."
+      },
+      "mitigation": "Izveidot testpiemērus visām datumu robežvērtībām (31.01., 28./29.02., 31.03., 30.04., 31.05., 30.06., 31.07., 31.08., 30.09., 31.10., 30.11., 31.12.) ar normām 1 mēnesis, 1 gads. Pārbaudīt, ka sistēma korekti koriģē neeksistējošus datumu uz eksistējošiem (piem., 31.04.→30.04., 31.06.→30.06.). Iekļaut šo pārbaudu testēšanas plānā."
+    },
+    {
+      "id": "NR-02",
+      "description": "Jaunā loģika var izraisīt datumu pārrakstīšanu manuāli ievadītajiem datumiem 'Ekspluatācijā līdz', pat ja stāsts prasa saglabāt iespēju manuālai ievadei.",
+      "cause": "Implementācija var automātiski aprēķināt un aizpildīt lauku 'Ekspluatācijā līdz', ignorot manuāli ievadītu vērtību, ja dokumenta izpilde aktivizē aprēķinu.",
+      "probability": {
+        "value": "Medium",
+        "comment": "Varbūtība ir vidēja, jo stāsts skaidri prasa 'Jāsaglabā iespēja datumu ievadīt manuāli vai atstāt tukšu', bet implementācijas komplicētība var novest pie kļūdas, kur aprēķina funkcija pārraksta manuālu vērtību."
+      },
+      "impact": {
+        "value": "Medium",
+        "comment": "Ietekme ir vidēja, jo: 1) lietotāji zaudē kontroli pār specifiskām datumu vērtībām, 2) var radīt nekonsekvenci, ja manuālais datums bija speciāli iestatīts (piem., pārtraukuma periodam)."
+      },
+      "priority": {
+        "value": "Medium",
+        "comment": "Prioritāte ir vidēja, jo risks ietekmē lietotāju funkcionalitāti, bet ne tieši finanšu aprēķinus."
+      },
+      "mitigation": "Testēt scenārijus, kur lauks 'Ekspluatācijā līdz' ir manuāli ievadīts pirms dokumenta izpildes. Pārbaudīt, ka pēc dokumenta izpildes manuālā vērtība paliek nemainīta. Iekļaut šo pārbaudu kā testa gadījumu."
+    },
+    {
+      "id": "NR-03",
+      "description": "Kontroles un vides parametrs 'Ekspl. datuma aizpilde PL iegādē' var nebūt integrēts ar jauno loģiku, radot nekonsekvenci.",
+      "cause": "Jaunā aprēķina loģika var ignorēt parametru vērtības ('Aizpilda, ja tukšs' vai 'Aizpilda vienmēr'), kas kontrolē lauka 'Ekspluatācijā no' aizpildīšanu PL iegādes dokumentā.",
+      "probability": {
+        "value": "Medium",
+        "comment": "Varbūtība ir vidēja, jo stāsts norāda, ka parametram 'nevajadzētu būt ietekme', bet tas prasa pārbaudi. Implementācija var nepilnīgi integrēt parametru ar jauno 'Ekspluatācijā līdz' aprēķinu."
+      },
+      "impact": {
+        "value": "Medium",
+        "comment": "Ietekme ir vidēja, jo: 1) parametra ignorēšana var izraisīt nepareizu 'Ekspluatācijā no' datumu, kas tieši ietekmē 'Ekspluatācijā līdz' aprēķinu, 2) sistēmas uzskaites parametru konsistence tiek pakļauta riskam."
+      },
+      "priority": {
+        "value": "Medium",
+        "comment": "Prioritāte ir vidēja, jo risks ietekmē sistēmas konfigurācijas atbilstību, bet nav tieši saistīts ar finanšu aprēķinu kļūdām."
+      },
+      "mitigation": "Testēt abus parametra variantus ('Aizpilda, ja tukšs' un 'Aizpilda vienmēr') ar PL iegādes dokumentu. Pārbaudīt, ka 'Ekspluatācijā no' aizpildās atbilstoši parametram un ka 'Ekspluatācijā līdz' aprēķins balstās uz pareizu 'Ekspluatācijā no' datumu."
+    },
+    {
+      "id": "NR-04",
+      "description": "XLS imports rekonstrukcijas dokumentiem var neizmantot jauno aprēķina loģiku, radot datumu nekonsekvenci starp manuālu ievadi un importu.",
+      "cause": "XLS imports funkcionalitāti var nebūt atjaunināta, lietojot veco loģiku ('norma spēkā no + norma + atlikušo mēnešu izmaiņa - 1 diena'), kas radītu atšķirību no manuāli ievadītajiem datiem.",
+      "probability": {
+        "value": "Medium",
+        "comment": "Varbūtība ir vidēja, jo stāsts prasa 'Jāpārbauda vai importējot ar xls arī aizpildās 'Eksplutācijā līdz'', kas norāda uz nepieciešamību pārbaudīt, bet implementācija var palikt nepilnīga."
+      },
+      "impact": {
+        "value": "Medium",
+        "comment": "Ietekme ir vidēja, jo: 1) datu imports var radīt nepareizus datumus, kas ietekmē nolietojumu, 2) radīs nekonsekvenci starp manuāli ievadītajiem un importētajiem datiem."
+      },
+      "priority": {
+        "value": "Medium",
+        "comment": "Prioritāte ir vidēja, jo risks ietekmē datu integritāti un importa funkcionalitāti, kas ir svarīga lielām datu apjomiem."
+      },
+      "mitigation": "Izveidot testa XLS failu rekonstrukcijas scenārijam. Importēt datus un pārbaudīt, ka aprēķinātais 'Ekspluatācijā līdz' datums atbilst jaunajai loģikai ('norma spēkā no + norma + atlikušo mēnešu izmaiņa'). Salīdzināt ar manuāli ievadītu datumu."
+    },
+    {
+      "id": "NR-05",
+      "description": "PL ĀB (ārpusbilances) dokumentu veidu 'PL ĀB iekļaušana ekspluatācijā' divas kategorijas var nebūt pilnībā testētas, radot risku, ka viena kategorija izmanto veco loģiku.",
+      "cause": "Stāsts min divas kategorijas dokumenta info blokā: 'ĀB rekonstrukcija' un 'PL ĀB iekļaušana ekspluatācijā'. Testēšana var koncentrēties uz vienu, ignorot otru.",
+      "probability": {
+        "value": "Medium",
+        "comment": "Varbūtība ir vidēja, jo stāsts skaidri identificē divus apakšveidus, bet testēšanas plāns var nepilnīgi tos aptvert."
+      },
+      "impact": {
+        "value": "Medium",
+        "comment": "Ietekme ir vidēja, jo: 1) ārpusbilances pamatlīdzekļu uzskaite var kļūt nekonsekventa, 2) var radīt atšķirību starp bilances un ārpusbilances pamatlīdzekļu datumu aprēķinu."
+      },
+      "priority": {
+        "value": "Medium",
+        "comment": "Prioritāte ir vidēja, jo risks ietekmē nišas funkcionalitāti (ārpusbilances PL), kas var būt ar mazāku lietotāju skaitu, bet joprojām ir svarīga uzskaites konsistencei."
+      },
+      "mitigation": "Identificēt precīzi abus PL ĀB dokumentu tipus (kategorijas). Testēt katru atsevišķi, pārbaudot, ka 'Ekspluatācijā līdz' aprēķins atbilst jaunajai loģikai. Iekļaut abus testēšanas plānā."
+    }
+  ],
+  "updated_risks": [
+    {
+      "id": "R-01",
+      "status": "increased",
+      "reason": "Uzdevums tieši maina aprēķina loģiku no 'norma spēkā no + norma - 1 diena' uz 'norma spēkā no + norma', padarot datuma aprēķina kļūdu risku aktuālāku, jo tagad nav '-1 dienas' korekcijas, kas var palielināt neeksistējošu datumu radīšanas iespēju."
+    },
+    {
+      "id": "R-02",
+      "status": "increased",
+      "reason": "Uzdevums tieši maina rekonstrukcijas aprēķina loģiku (no '-1 dienas' uz bez '-1 dienas'), padarot risku aktuālāku, jo implementācija ir sarežģītāka (atlikušo mēnešu izmaiņa) un tieši ietekmē stāsta kodolu."
+    },
+    {
+      "id": "R-03",
+      "status": "increased",
+      "reason": "Uzdevums maina 'Ekspluatācijā līdz' aprēķinu, kas tieši ietekmē atlikušo mēnešu aprēķinu nolietojuma dokumentos (jo 'Ekspluatācijā līdz' nosaka kalpošanas laiku). Risks kļūst aktuālāks, jo jebkura kļūda 'Ekspluatācijā līdz' izraisīs nolietojuma aprēķinu kļūdu."
+    },
+    {
+      "id": "R-04",
+      "status": "unchanged",
+      "reason": "Uzdevums prasa pārbaudīt XLS importu, bet risks paliek nemainīgs, jo tas ir atkarīgs no testēšanas kvalitātes, nevis tieši no loģikas izmaiņām."
+    },
+    {
+      "id": "R-05",
+      "status": "unchanged",
+      "reason": "Uzdevums prasa pārbaudīt parametru 'Ekspl. datuma aizpilde PL iegādē', bet risks paliek nemainīgs, jo tas ir atkarīgs no testēšanas, nevis tieši no loģikas izmaiņām."
+    },
+    {
+      "id": "R-06",
+      "status": "increased",
+      "reason": "Uzdevums prasa saglabāt manuālo ievades iespēju, bet jaunā loģika var automātiski aprēķināt datumu, padarot risku, ka manuāli ievadīts datums tiek pārrakstīts, aktuālāku."
+    },
+    {
+      "id": "R-07",
+      "status": "unchanged",
+      "reason": "Uzdevums neattiecas tieši uz vēsturiskajiem datiem pēc upgrade, risks paliek nemainīgs, jo tas ir saistīts ar upgrade procesu, nevis ar loģikas izmaiņām izstrādes laikā."
+    },
+    {
+      "id": "R-08",
+      "status": "increased",
+      "reason": "Uzdevums maina loģiku, kas tieši ietekmē datumu robežvērtību aprēķinus (piem., 31.03.+1 mēnesis=30.04.). Risks kļūst aktuālāks, jo '-1 dienas' korekcijas nav, kas var palielināt neeksistējošu datumu radīšanu."
+    },
+    {
+      "id": "R-09",
+      "status": "unchanged",
+      "reason": "Uzdevums prasa pārbaudīt PL ĀB dokumentu veidus, bet risks paliek nemainīgs, jo tas ir atkarīgs no testēšanas aptveramības, nevis tieši no loģikas izmaiņām."
+    },
+    {
+      "id": "R-10",
+      "status": "unchanged",
+      "reason": "Uzdevums norāda, ka aprēķins attiecas arī uz Nemateriālajiem ieguldījumiem, bet risks paliek nemainīgs, jo tas ir atkarīgs no testēšanas aptveramības, nevis tieši no loģikas izmaiņām."
+    }
+  ],
+  "summary": {
+    "overall_risk_level": "High",
+    "key_concerns": [
+      "Datuma aprēķina kļūdas, jo '-1 dienas' korekcija tiek noņemta, palielinot neeksistējošu datumu radīšanas risku.",
+      "Rekonstrukcijas aprēķina loģika ir sarežģītāka (ar atlikušo mēnešu izmaiņu), kas palielina implementācijas kļūdu risku.",
+      "Ietekme uz nolietojuma aprēķinu – jebkura kļūda 'Ekspluatācijā līdz' izraisīs nolietojuma kļūdas.",
+      "Manuāli ievadītu datumu pārrakstīšanas risku palielina jaunā automātiskā aprēķina loģika."
+    ],
+    "recommendations": [
+      "Izveidot detalizētu testplānu, kas aptver visus datumu robežvērtības (31.01., 28./29.02., 31.03., 30.04., ... 31.12.) ar normām 1 mēnesis, 1 gads.",
+      "Testēt rekonstrukcijas scenārijus ar atlikušo mēnešu izmaiņu, pārbaudot, ka aprēķins darbojas pareizi.",
+      "Testēt nolietojuma aprēķinu pēc 'Ekspluatācijā līdz' datuma izmaiņām, sevišķi lineārā no atlikušās vērtības metodei.",
+      "Pārbaudīt, ka manuāli ievadīti datum 'Ekspluatācijā līdz' paliek nemainīgi pēc dokumenta izpildes.",
+      "Pārbaudīt XLS importu rekonstrukcijai un PL ĀB dokumentu veidus (divas kategorijas)."
+    ]
+  }
+}

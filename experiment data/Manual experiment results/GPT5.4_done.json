@@ -1,0 +1,95 @@
+{
+"new_risks": [
+{
+"id": "NR-01",
+"description": "Nav tieši apstiprināta visu kalendāro robežgadījumu pārbaude pēc ieviešanas.",
+"cause": "Pabeigtajā risku reģistrā ir apstiprināts piemērs "31.03.+1 mēn.=30.04.", bet komentārā norādīts, ka 29.02. gadījums nav tieši apstiprināts.",
+"probability": {
+"value": "Low",
+"comment": "Lielākā daļa datuma aprēķina scenāriju ir pārbaudīti un risks jau ir novērsts, tomēr viena robežgrupa nav skaidri nosaukta kā atsevišķi apstiprināta."
+},
+"impact": {
+"value": "Medium",
+"comment": "Ja kļūda parādītos tieši februāra vai citu robeždatumu gadījumos, tā ietekmētu tikai konkrētus scenārijus, bet rezultāts būtu nepareizs 'Ekspluatācijā līdz' datums un potenciāli nepareizs turpmākais nolietojuma periods."
+},
+"priority": {
+"value": "Low",
+"comment": "Risks ir paliekošs, bet šaurs un pēc jau veiktās testēšanas tam ir zema prioritāte."
+},
+"mitigation": "Pievienot vienu pēcizstrādes regresijas testu ar 29.02. un gada beigu pāreju vismaz vienam PL un vienam NI scenārijam. SCRUM kontekstā to var noformēt kā nelielu follow-up test case papildinājumu Definition of Done regresijas komplektam."
+},
+{
+"id": "NR-02",
+"description": "Saistīts blakusscenārijs ar lineāro no uzskaites vērtības metodi un lūžņu vērtību var radīt kļūdainu priekšstatu par pilnīgu uzdevuma segumu.",
+"cause": "Uzdevuma testētāja komentārā norādīts, ka ir nianses ar lineāro no uzskaites vērtības metodi, ja ir norādīta lūžņu vērtība, un par to jau ir atsevišķs pieteikums.",
+"probability": {
+"value": "Medium",
+"comment": "Risks nav hipotētisks, jo komentārā tas ir tieši pieminēts kā atsevišķi zināms jautājums."
+},
+"impact": {
+"value": "Medium",
+"comment": "Šis nerada pierādījumu, ka pašreizējais labojums ir nepareizs, bet var radīt blakusefektu vai nepareizu interpretāciju, ja lietotāji sagaida, ka arī šis scenārijs ir izlabots tajā pašā uzdevumā."
+},
+"priority": {
+"value": "Medium",
+"comment": "Prioritāte ir vidēja, jo risks ir konkrēts, saistīts ar šo pašu datuma/nolietojuma apgabalu un jau ir identificēts blakus pieteikumā."
+},
+"mitigation": "Sprinta piegādes piezīmēs un testēšanas rezumējumā skaidri atdalīt, kas ir izlabots šajā uzdevumā un kas paliek ārpus tvēruma. Saistīto pieteikumu uzturēt sasaistītu ar šo story, lai komanda nepazaudētu kontekstu nākamajos sprintos."
+}
+],
+"updated_risks": [
+{
+"id": "R-01",
+"status": "resolved",
+"reason": "Pabeigtajā risku reģistrā norādīts, ka noņemta '-1 dienas' korekcija un apstiprināts, ka lauks 'Ekspluatācijā līdz' tiek aprēķināts par 1 dienu vairāk atbilstoši prasībām."
+},
+{
+"id": "R-02",
+"status": "resolved",
+"reason": "Rekonstrukcijas loģika ir labota, atlikušo mēnešu izmaiņa iekļauta pareizi, un pārbaudīts arī rekonstrukcijas XLS imports."
+},
+{
+"id": "R-03",
+"status": "resolved",
+"reason": "Pēc papildu labojumiem ir izlabots atlikušo mēnešu aprēķins lineārās no atlikušās vērtības metodes gadījumā, tostarp mēneša pēdējās dienas scenārijos."
+},
+{
+"id": "R-04",
+"status": "resolved",
+"reason": "Risku reģistrā ir apstiprināts, ka rekonstrukcijas XLS imports ir pārbaudīts gan PL kartītēm, gan NI kartītēm un darbojas korekti."
+},
+{
+"id": "R-05",
+"status": "resolved",
+"reason": "Pārbaudīts, ka parametrs attiecas uz lauku 'Ekspluatācijā no', nevis uz 'Ekspluatācijā līdz', tādēļ nav konstatēta negatīva ietekme no šī uzdevuma."
+},
+{
+"id": "R-06",
+"status": "resolved",
+"reason": "Apstiprināts, ka lineārās no atlikušās vērtības metodei lauks ir read-only pēc projektējuma, bet citām metodēm to joprojām var mainīt vai atstāt tukšu."
+},
+{
+"id": "R-07",
+"status": "resolved",
+"reason": "Pēc upgrade pārbaudīts, ka vēsturiskie dati nav pārrēķināti un atlikušie mēneši tiek aprēķināti atbilstoši jaunajai loģikai."
+},
+{
+"id": "R-08",
+"status": "resolved",
+"reason": "Ir apstiprināts robežpiemērs '31.03.+1 mēn.=30.04.' un pārbaudītas vairākas nolietojuma metodes. Risks reģistrā ir atzīmēts kā novērsts, lai gan ne visi robežgadījumi ir atsevišķi nosaukti komentārā."
+}
+],
+"summary": {
+"overall_risk_level": "Low",
+"key_concerns": [
+"Pamatriski, kas bija saistīti ar datuma aprēķina loģikas maiņu, rekonstrukciju, nolietojuma ietekmi un XLS importu, pabeigtajā reģistrā ir atzīmēti kā novērsti.",
+"Galvenais atlikušais uzmanības punkts ir nepilnīgi dokumentēts robeždatumu segums, īpaši 29.02. tipa gadījumi.",
+"Uzdevuma komentāros ir identificēts saistīts, bet atsevišķs jautājums par lineāro no uzskaites vērtības metodi kombinācijā ar lūžņu vērtību."
+],
+"recommendations": [
+"Pēcizstrādes regresijas komplektā pievienot explicitus 29.02. un gada beigu testus, lai pilnībā aizvērtu robeždatumu risku.",
+"Piegādes dokumentācijā skaidri nošķirt šī uzdevuma tvērumu no atsevišķā pieteikuma par lineāro no uzskaites vērtības metodi un lūžņu vērtību.",
+"Saglabāt vienu īsu regresijas scenāriju katram no šiem atkarīgajiem ceļiem: Iegāde, Nodošana ekspluatācijā, Rekonstrukcija, ĀB un XLS imports, lai novērstu atkārtotu regresiju nākamajos sprintos."
+]
+}
+}

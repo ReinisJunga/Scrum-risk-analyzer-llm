@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Risku Analīzes Rīks</title>
+<style>
+  :root {
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --danger: #dc2626;
+    --success: #16a34a;
+    --warn: #d97706;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --text: #1e293b;
+    --muted: #64748b;
+    --radius: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* AUTH */
+  #auth-screen { display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+  .auth-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 2rem; width: 360px; box-shadow: 0 4px 24px rgba(0,0,0,.08);
+  }
+  .auth-card h1 { font-size: 1.4rem; margin-bottom: .25rem; }
+  .auth-card p.sub { color: var(--muted); font-size: .875rem; margin-bottom: 1.5rem; }
+  .auth-switch { margin-top: 1rem; text-align: center; font-size: .875rem; color: var(--muted); }
+  .auth-switch a { color: var(--primary); cursor: pointer; text-decoration: none; }
+  .auth-switch a:hover { text-decoration: underline; }
+
+  /* LAYOUT */
+  #app-screen { display: none; flex-direction: column; height: 100vh; }
+  #app-screen.visible { display: flex; }
+  .topbar {
+    background: var(--card); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 1rem; padding: .75rem 1.5rem;
+  }
+  .topbar h1 { font-size: 1.1rem; flex: 1; }
+  .topbar .username { color: var(--muted); font-size: .875rem; }
+
+  .main-layout { display: flex; flex: 1; overflow: hidden; }
+  .sidebar {
+    width: 240px; background: var(--card); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; overflow-y: auto;
+  }
+  .sidebar-section { padding: .75rem 1rem; border-bottom: 1px solid var(--border); }
+  .sidebar-section h3 { font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-bottom: .5rem; }
+  .sidebar-item {
+    padding: .5rem .75rem; border-radius: var(--radius); cursor: pointer;
+    font-size: .875rem; display: flex; align-items: center; gap: .5rem;
+  }
+  .sidebar-item:hover { background: var(--bg); }
+  .sidebar-item.active { background: #eff6ff; color: var(--primary); font-weight: 500; }
+
+  .content { flex: 1; overflow-y: auto; padding: 1.5rem; }
+
+  /* PANELS */
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .panel h2 { font-size: 1.2rem; margin-bottom: 1rem; }
+
+  /* FORMS */
+  .form-group { margin-bottom: 1rem; }
+  label { display: block; font-size: .875rem; font-weight: 500; margin-bottom: .35rem; }
+  input[type=text], input[type=password], input[type=url], textarea, select {
+    width: 100%; padding: .5rem .75rem; border: 1px solid var(--border);
+    border-radius: var(--radius); font-size: .9rem; background: var(--bg);
+    transition: border-color .15s;
+  }
+  input:focus, textarea:focus, select:focus { outline: none; border-color: var(--primary); }
+  textarea { resize: vertical; min-height: 120px; }
+
+  /* BUTTONS */
+  .btn {
+    padding: .5rem 1.1rem; border: none; border-radius: var(--radius);
+    cursor: pointer; font-size: .875rem; font-weight: 500; transition: opacity .15s;
+  }
+  .btn:hover { opacity: .85; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-outline { background: transparent; border: 1px solid var(--border); }
+  .btn-sm { padding: .3rem .7rem; font-size: .8rem; }
+
+  /* CARDS */
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 1.25rem; margin-bottom: 1rem;
+  }
+  .card-title { font-weight: 600; margin-bottom: .5rem; }
+  .card-meta { font-size: .8rem; color: var(--muted); }
+
+  /* ALERTS */
+  .alert {
+    padding: .75rem 1rem; border-radius: var(--radius); font-size: .875rem; margin-bottom: 1rem;
+  }
+  .alert-error { background: #fef2f2; border: 1px solid #fecaca; color: var(--danger); }
+  .alert-success { background: #f0fdf4; border: 1px solid #bbf7d0; color: var(--success); }
+  .alert-info { background: #eff6ff; border: 1px solid #bfdbfe; color: var(--primary); }
+  .alert-warn { background: #fffbeb; border: 1px solid #fde68a; color: var(--warn); }
+
+  /* RISK TABLE */
+  .risk-table { width: 100%; border-collapse: collapse; font-size: .85rem; table-layout: fixed; }
+  .risk-table .col-id       { width: 6%; }
+  .risk-table .col-desc     { width: 30%; }
+  .risk-table .col-prob     { width: 10%; }
+  .risk-table .col-impact   { width: 10%; }
+  .risk-table .col-priority { width: 10%; }
+  .risk-table .col-mit      { width: 34%; }
+  .risk-table td { word-wrap: break-word; }
+  .risk-table th {
+    text-align: left; padding: .6rem .75rem; background: var(--bg);
+    border-bottom: 2px solid var(--border); font-weight: 600; white-space: nowrap;
+  }
+  .risk-table td { padding: .6rem .75rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .risk-table tr:hover td { background: #fafafa; }
+
+  .badge-val {
+    display: inline-block; padding: .2rem .55rem; border-radius: 99px;
+    font-size: .75rem; font-weight: 600;
+  }
+  .val-high { background: #fee2e2; color: #991b1b; }
+  .val-medium { background: #fef9c3; color: #92400e; }
+  .val-low { background: #dcfce7; color: #166534; }
+  .val-increased { background: #fee2e2; color: #991b1b; }
+  .val-unchanged { background: #f1f5f9; color: #475569; }
+  .val-decreased { background: #dcfce7; color: #166534; }
+
+  .tooltip-wrap { position: relative; cursor: help; }
+  .tooltip-wrap:hover .tooltip-text {
+    display: block;
+  }
+  .tooltip-text {
+    display: none; position: absolute; left: 0; top: 100%; z-index: 10;
+    background: #1e293b; color: #fff; padding: .4rem .6rem;
+    border-radius: 4px; font-size: .78rem; white-space: pre-wrap;
+    max-width: 280px; box-shadow: 0 2px 8px rgba(0,0,0,.2);
+  }
+
+  /* ANALYSIS RESULT */
+  .result-summary {
+    background: #eff6ff; border: 1px solid #bfdbfe; border-radius: var(--radius);
+    padding: 1rem; margin-bottom: 1.25rem; font-size: .9rem; line-height: 1.5;
+  }
+  .commit-bar {
+    display: flex; gap: .75rem; align-items: center; margin-top: 1rem;
+    padding: 1rem; background: #fffbeb; border: 1px solid #fde68a; border-radius: var(--radius);
+  }
+  .commit-bar p { flex: 1; font-size: .875rem; color: var(--warn); }
+
+  /* SPINNER */
+  .spinner {
+    display: inline-block; width: 18px; height: 18px;
+    border: 2px solid rgba(255,255,255,.4); border-top-color: #fff;
+    border-radius: 50%; animation: spin .7s linear infinite; vertical-align: middle;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* FILE UPLOAD */
+  #analysis-story { resize: both; min-height: 140px; }
+
+  .analysis-stage {
+    font-size: .8rem; color: var(--muted);
+    margin-top: .5rem; display: flex; align-items: center; gap: .5rem;
+  }
+  .stage-dot {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--primary);
+    animation: pulse 1.2s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .3; } }
+
+  .file-box {
+    border: 1px solid var(--border); border-radius: var(--radius);
+    padding: .6rem .85rem; background: var(--bg);
+  }
+  .file-box-current { display: flex; align-items: center; gap: .55rem; font-size: .875rem; }
+  .file-box-current .file-icon { font-size: 1rem; flex-shrink: 0; }
+  .file-box-current .file-name { font-weight: 500; color: var(--text); }
+  .file-box-current .file-none { color: var(--muted); font-style: italic; }
+  .file-box-new {
+    margin-top: .45rem; padding-top: .45rem; border-top: 1px dashed var(--border);
+    display: flex; align-items: center; gap: .5rem; font-size: .825rem;
+  }
+  .file-box-new .new-label { color: var(--success); font-weight: 600; flex-shrink: 0; }
+  .file-box-new .new-name { flex: 1; color: var(--text); word-break: break-all; }
+  .file-box-actions { margin-top: .55rem; }
+
+  /* HISTORY */
+  .history-item {
+    border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem;
+    margin-bottom: .75rem; cursor: pointer; transition: border-color .15s;
+  }
+  .history-item:hover { border-color: var(--primary); }
+  .history-item .story-preview { font-size: .85rem; color: var(--muted); margin-top: .35rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* INLINE EDITING */
+  .editable-cell { position: relative; padding-right: 1.4rem; }
+  .edit-pencil {
+    position: absolute; top: 0; right: 0;
+    background: none; border: none; cursor: pointer;
+    font-size: .75rem; color: var(--muted); opacity: 0;
+    padding: .1rem .25rem; transition: opacity .15s; line-height: 1;
+  }
+  .editable-cell:hover .edit-pencil { opacity: 1; }
+  .cell-edit-form { display: flex; flex-direction: column; gap: .25rem; }
+  .cell-editor {
+    width: 100%; font-size: .82rem; padding: .3rem .4rem;
+    border: 1px solid var(--primary); border-radius: 4px;
+    resize: vertical; min-height: 56px; font-family: inherit;
+    background: var(--card);
+  }
+  .cell-select {
+    width: 100%; font-size: .82rem; padding: .25rem .35rem;
+    border: 1px solid var(--primary); border-radius: 4px;
+    background: var(--card);
+  }
+  .cell-field-label { font-size: .72rem; color: var(--muted); margin-top: .15rem; }
+  .cell-edit-btns { display: flex; gap: .25rem; margin-top: .2rem; }
+
+  .divider { height: 1px; background: var(--border); margin: 1rem 0; }
+  .flex-row { display: flex; gap: .75rem; align-items: flex-end; }
+  .flex-row .form-group { flex: 1; margin-bottom: 0; }
+</style>
+</head>
+<body>
+
+<!-- AUTH -->
+<div id="auth-screen">
+  <div class="auth-card">
+    <h1 id="auth-title">Pieslēgšanās</h1>
+    <p class="sub" id="auth-sub">Ievadiet savus datus</p>
+    <div id="auth-error" class="alert alert-error" style="display:none"></div>
+    <div class="form-group">
+      <label>Lietotājvārds</label>
+      <input type="text" id="auth-username" placeholder="lietotājs">
+    </div>
+    <div class="form-group">
+      <label>Parole</label>
+      <input type="password" id="auth-password" placeholder="min. 8 rakstzīmes">
+    </div>
+    <button class="btn btn-primary" style="width:100%" onclick="authSubmit()" id="auth-submit-btn">
+      Pieslēgties
+    </button>
+    <div class="auth-switch" id="auth-switch">
+      Nav konta? <a onclick="switchAuthTab('register')">Reģistrēties</a>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app-screen">
+  <div class="topbar">
+    <h1>Risku Analīzes Rīks</h1>
+    <span class="username" id="topbar-user"></span>
+    <button class="btn btn-outline btn-sm" onclick="logout()">Iziet</button>
+  </div>
+  <div class="main-layout">
+    <div class="sidebar">
+      <div class="sidebar-section">
+        <h3>Navigācija</h3>
+        <div class="sidebar-item active" id="nav-analysis" onclick="showPanel('analysis')">&#9654; Analīze</div>
+        <div class="sidebar-item" id="nav-projects" onclick="showPanel('projects')">&#128193; Projekti</div>
+        <div class="sidebar-item" id="nav-history" onclick="showPanel('history'); loadHistory()">&#128203; Vēsture</div>
+        <div class="sidebar-item" id="nav-config" onclick="showPanel('config'); loadConfig()">&#9881; LLM iestatījumi</div>
+      </div>
+      <div class="sidebar-section">
+        <h3>Projekti</h3>
+        <div id="sidebar-projects"></div>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- ANALYSIS PANEL -->
+      <div class="panel active" id="panel-analysis">
+        <h2>Risku analīze</h2>
+        <div class="form-group">
+          <label>Projekts</label>
+          <select id="analysis-project">
+            <option value="">— izvēlieties projektu —</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Lietotāja stāsts / scenārijs</label>
+          <textarea id="analysis-story" placeholder="Aprakstiet scenāriju, piemēram:&#10;Kā lietotājs es vēlos augšupielādēt failu, lai sistēma to apstrādātu automātiski..."></textarea>
+        </div>
+        <div id="analysis-error" class="alert alert-error" style="display:none"></div>
+        <button class="btn btn-primary" id="analysis-btn" onclick="runAnalysis()">Analizēt</button>
+        <div class="analysis-stage" id="analysis-stage" style="display:none">
+          <span class="stage-dot"></span>
+          <span id="analysis-stage-text"></span>
+        </div>
+
+        <div id="analysis-result" style="display:none; margin-top:1.5rem">
+          <div class="divider"></div>
+          <h3 style="margin-bottom:.75rem">Analīzes rezultāts</h3>
+          <div class="result-summary" id="result-summary"></div>
+          <h4 style="margin:.75rem 0 .4rem">Jaunie riski</h4>
+          <div style="overflow-x:auto">
+            <table class="risk-table">
+              <thead>
+                <tr>
+                  <th class="col-id">ID</th><th class="col-desc">Apraksts / Cēlonis</th>
+                  <th class="col-prob">Varbūtība</th><th class="col-impact">Ietekme</th>
+                  <th class="col-priority">Prioritāte</th><th class="col-mit">Mitigācija</th>
+                </tr>
+              </thead>
+              <tbody id="result-new-tbody"></tbody>
+            </table>
+          </div>
+          <h4 style="margin:.75rem 0 .4rem">Ietekmētie esošie riski</h4>
+          <div style="overflow-x:auto">
+            <table class="risk-table">
+              <thead>
+                <tr><th>ID</th><th>Statuss</th><th>Pamatojums</th></tr>
+              </thead>
+              <tbody id="result-upd-tbody"></tbody>
+            </table>
+          </div>
+          <div class="commit-bar" id="commit-bar">
+            <p id="commit-bar-msg">Apstiprināt un saglabāt šo analīzi datu bāzē?</p>
+            <button class="btn btn-success" id="commit-btn" onclick="commitAnalysis()">Saglabāt</button>
+            <button class="btn btn-outline" id="discard-btn" onclick="discardAnalysis()">Atcelt</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROJECTS PANEL -->
+      <div class="panel" id="panel-projects">
+        <h2>Projekti</h2>
+        <div class="card">
+          <div class="card-title">Jauns projekts</div>
+          <div class="flex-row" style="margin-top:.75rem">
+            <div class="form-group">
+              <label>Nosaukums</label>
+              <input type="text" id="new-project-name" placeholder="Projekta nosaukums">
+            </div>
+            <button class="btn btn-primary" onclick="createProject()">Pievienot</button>
+          </div>
+          <div id="project-create-msg" style="margin-top:.5rem"></div>
+        </div>
+        <div id="projects-list"></div>
+        <div id="project-edit-area" style="display:none">
+          <div class="divider"></div>
+          <h3 id="edit-project-title" style="margin-bottom:1rem"></h3>
+          <div id="edit-project-msg" class="alert" style="display:none"></div>
+          <div class="form-group">
+            <label>Projekta konteksta fails (.txt, .md, .docx)</label>
+            <div class="file-box">
+              <div class="file-box-current">
+                <span class="file-icon">&#128196;</span>
+                <span id="edit-ctx-current" class="file-none">Nav augšupielādēts</span>
+                <button class="btn btn-outline btn-sm" id="edit-ctx-dl" style="display:none"
+                  onclick="downloadProjectFile('context')">&#8595; Lejupielādēt</button>
+              </div>
+              <div class="file-box-new" id="edit-ctx-new-row" style="display:none">
+                <span class="new-label">Jauns:</span>
+                <span class="new-name" id="edit-ctx-new-name"></span>
+                <button class="btn btn-outline btn-sm" onclick="clearFileInput('ctx')">&#10005; Noņemt</button>
+              </div>
+              <div class="file-box-actions">
+                <input type="file" id="edit-ctx-file" accept=".txt,.md,.csv,.docx"
+                  style="display:none" onchange="onFileSelected('ctx')">
+                <button class="btn btn-outline btn-sm"
+                  onclick="document.getElementById('edit-ctx-file').click()">+ Izvēlēties failu</button>
+              </div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Risku reģistra fails (.txt, .md, .csv, .xlsx)</label>
+            <div class="file-box">
+              <div class="file-box-current">
+                <span class="file-icon">&#128196;</span>
+                <span id="edit-reg-current" class="file-none">Nav augšupielādēts</span>
+                <button class="btn btn-outline btn-sm" id="edit-reg-dl" style="display:none"
+                  onclick="downloadProjectFile('register')">&#8595; Lejupielādēt</button>
+              </div>
+              <div class="file-box-new" id="edit-reg-new-row" style="display:none">
+                <span class="new-label">Jauns:</span>
+                <span class="new-name" id="edit-reg-new-name"></span>
+                <button class="btn btn-outline btn-sm" onclick="clearFileInput('reg')">&#10005; Noņemt</button>
+              </div>
+              <div class="file-box-actions">
+                <input type="file" id="edit-reg-file" accept=".txt,.md,.csv,.xlsx"
+                  style="display:none" onchange="onFileSelected('reg')">
+                <button class="btn btn-outline btn-sm"
+                  onclick="document.getElementById('edit-reg-file').click()">+ Izvēlēties failu</button>
+              </div>
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="saveProjectFiles()">Saglabāt failus</button>
+          <button class="btn btn-outline" style="margin-left:.5rem" onclick="closeProjectEdit()">Aizvērt</button>
+        </div>
+      </div>
+
+      <!-- HISTORY PANEL -->
+      <div class="panel" id="panel-history">
+        <h2>Analīžu vēsture</h2>
+        <div id="history-error" class="alert alert-error" style="display:none"></div>
+        <div id="history-list"></div>
+        <div id="history-detail" style="display:none">
+          <div class="divider"></div>
+          <div style="display:flex;gap:.75rem;align-items:center;margin-bottom:1rem">
+            <button class="btn btn-outline btn-sm" onclick="closeHistoryDetail()">&#8592; Atpakaļ</button>
+            <button class="btn btn-outline btn-sm" id="history-dl-btn" onclick="downloadHistoryJson()">&#11015; Lejupielādēt JSON</button>
+          </div>
+          <div class="result-summary" id="history-summary"></div>
+          <h4 style="margin:.75rem 0 .4rem">Jaunie riski</h4>
+          <div style="overflow-x:auto">
+            <table class="risk-table">
+              <thead>
+                <tr>
+                  <th class="col-id">ID</th><th class="col-desc">Apraksts / Cēlonis</th>
+                  <th class="col-prob">Varbūtība</th><th class="col-impact">Ietekme</th>
+                  <th class="col-priority">Prioritāte</th><th class="col-mit">Mitigācija</th>
+                </tr>
+              </thead>
+              <tbody id="history-new-tbody"></tbody>
+            </table>
+          </div>
+          <h4 style="margin:.75rem 0 .4rem">Ietekmētie esošie riski</h4>
+          <div style="overflow-x:auto">
+            <table class="risk-table">
+              <thead>
+                <tr><th>ID</th><th>Statuss</th><th>Pamatojums</th></tr>
+              </thead>
+              <tbody id="history-upd-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONFIG PANEL -->
+      <div class="panel" id="panel-config">
+        <h2>LLM iestatījumi</h2>
+        <div class="alert alert-info" style="margin-bottom:1rem">
+          API atslēga tiek šifrēta pirms saglabāšanas un nekad netiek atgriezta uz klientu.
+        </div>
+        <div id="config-msg" class="alert" style="display:none"></div>
+        <div class="form-group">
+          <label>Base URL</label>
+          <input type="url" id="cfg-base-url" placeholder="https://api.openai.com/v1">
+        </div>
+        <div class="form-group">
+          <label>Modelis</label>
+          <input type="text" id="cfg-model" placeholder="gpt-4o">
+        </div>
+        <div class="form-group">
+          <label>API atslēga</label>
+          <input type="password" id="cfg-api-key" placeholder="sk-...">
+        </div>
+        <button class="btn btn-primary" onclick="saveConfig()">Saglabāt</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── DOM UTILĪTAS ─────────────────────────────────────────────────────────────
+function setText(el, text) {
+  if (typeof el === 'string') el = document.getElementById(el);
+  if (el) el.textContent = text ?? '';
+}
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+let currentUser = null;
+let projects = [];
+let pendingResult = null; // { project_id, story, result_json, parsed }
+
+// ─── UTILS ───────────────────────────────────────────────────────────────────
+async function api(method, path, body, isForm = false) {
+  const opts = { method, credentials: 'include' };
+  if (body && !isForm) {
+    opts.headers = { 'Content-Type': 'application/json' };
+    opts.body = JSON.stringify(body);
+  } else if (body && isForm) {
+    opts.body = body;
+  }
+  const res = await fetch(path, opts);
+  const data = res.status === 204 ? null : await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+  return data;
+}
+
+function showMsg(elId, msg, type = 'error') {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  el.className = `alert alert-${type}`;
+  el.textContent = msg;
+  el.style.display = msg ? 'block' : 'none';
+}
+
+function valueBadgeClass(val) {
+  const map = { 'high': 'val-high', 'medium': 'val-medium', 'low': 'val-low',
+                'increased': 'val-increased', 'unchanged': 'val-unchanged', 'decreased': 'val-decreased' };
+  return map[(val || '').toLowerCase()] || '';
+}
+
+// ─── INLINE EDIT HELPERS ──────────────────────────────────────────────────────
+function _pencilBtn(onClick) {
+  const btn = document.createElement('button');
+  btn.className = 'edit-pencil';
+  btn.textContent = '✏';
+  btn.title = 'Rediģēt';
+  btn.onclick = e => { e.stopPropagation(); onClick(); };
+  return btn;
+}
+
+function _editBtns(onSave, onCancel) {
+  const div = document.createElement('div');
+  div.className = 'cell-edit-btns';
+  const s = document.createElement('button');
+  s.className = 'btn btn-primary btn-sm'; s.textContent = '✓';
+  s.onclick = e => { e.stopPropagation(); onSave(); };
+  const c = document.createElement('button');
+  c.className = 'btn btn-outline btn-sm'; c.textContent = '✕';
+  c.onclick = e => { e.stopPropagation(); onCancel(); };
+  div.appendChild(s); div.appendChild(c);
+  return div;
+}
+
+function _label(text) {
+  const el = document.createElement('div');
+  el.className = 'cell-field-label';
+  el.textContent = text;
+  return el;
+}
+
+function makeEditableTextCell(getText, setText_, style) {
+  const td = document.createElement('td');
+  if (style) td.style.cssText = style;
+  function view() {
+    td.innerHTML = '';
+    const wrap = document.createElement('div');
+    wrap.className = 'editable-cell';
+    const span = document.createElement('span');
+    span.textContent = getText();
+    wrap.appendChild(span);
+    wrap.appendChild(_pencilBtn(edit));
+    td.appendChild(wrap);
+  }
+  function edit() {
+    td.innerHTML = '';
+    const form = document.createElement('div');
+    form.className = 'cell-edit-form';
+    const ta = document.createElement('textarea');
+    ta.className = 'cell-editor'; ta.value = getText();
+    form.appendChild(ta);
+    form.appendChild(_editBtns(() => { setText_(ta.value); view(); }, view));
+    td.appendChild(form);
+  }
+  view(); return td;
+}
+
+function makeEditableCriterionCell(criterion, onEdit) {
+  const td = document.createElement('td');
+  function view() {
+    td.innerHTML = '';
+    const wrap = document.createElement('div');
+    wrap.className = 'editable-cell tooltip-wrap';
+    const badge = document.createElement('span');
+    badge.className = `badge-val ${valueBadgeClass(criterion.value)}`;
+    badge.textContent = criterion.value;
+    const tip = document.createElement('span');
+    tip.className = 'tooltip-text'; tip.textContent = criterion.comment;
+    wrap.appendChild(badge); wrap.appendChild(tip);
+    wrap.appendChild(_pencilBtn(edit));
+    td.appendChild(wrap);
+  }
+  function edit() {
+    td.innerHTML = '';
+    const form = document.createElement('div');
+    form.className = 'cell-edit-form';
+    const sel = document.createElement('select');
+    sel.className = 'cell-select';
+    ['High', 'Medium', 'Low'].forEach(v => {
+      const o = document.createElement('option');
+      o.value = v; o.textContent = v;
+      if (v === criterion.value) o.selected = true;
+      sel.appendChild(o);
+    });
+    form.appendChild(_label('Vērtība:')); form.appendChild(sel);
+    const ta = document.createElement('textarea');
+    ta.className = 'cell-editor'; ta.value = criterion.comment; ta.style.minHeight = '48px';
+    form.appendChild(_label('Komentārs:')); form.appendChild(ta);
+    form.appendChild(_editBtns(() => {
+      criterion.value = sel.value; criterion.comment = ta.value;
+      onEdit(); view();
+    }, view));
+    td.appendChild(form);
+  }
+  view(); return td;
+}
+
+function makeEditableStatusCell(risk, onEdit) {
+  const td = document.createElement('td');
+  function view() {
+    td.innerHTML = '';
+    const wrap = document.createElement('div');
+    wrap.className = 'editable-cell';
+    const badge = document.createElement('span');
+    badge.className = `badge-val ${valueBadgeClass(risk.status)}`;
+    badge.textContent = risk.status;
+    wrap.appendChild(badge);
+    wrap.appendChild(_pencilBtn(edit));
+    td.appendChild(wrap);
+  }
+  function edit() {
+    td.innerHTML = '';
+    const form = document.createElement('div');
+    form.className = 'cell-edit-form';
+    const sel = document.createElement('select');
+    sel.className = 'cell-select';
+    ['increased', 'unchanged', 'decreased', 'resolved'].forEach(v => {
+      const o = document.createElement('option');
+      o.value = v; o.textContent = v;
+      if (v === risk.status) o.selected = true;
+      sel.appendChild(o);
+    });
+    form.appendChild(sel);
+    form.appendChild(_editBtns(() => { risk.status = sel.value; onEdit(); view(); }, view));
+    td.appendChild(form);
+  }
+  view(); return td;
+}
+
+function makeCriterionCell(c) {
+  const td = document.createElement('td');
+  const wrap = document.createElement('div');
+  wrap.className = 'tooltip-wrap';
+  const badge = document.createElement('span');
+  badge.className = `badge-val ${valueBadgeClass(c.value)}`;
+  badge.textContent = c.value;
+  const tip = document.createElement('span');
+  tip.className = 'tooltip-text';
+  tip.textContent = c.comment;
+  wrap.appendChild(badge);
+  wrap.appendChild(tip);
+  td.appendChild(wrap);
+  return td;
+}
+
+function _plainCell(text, style) {
+  const td = document.createElement('td');
+  if (style) td.style.cssText = style;
+  td.textContent = text;
+  return td;
+}
+
+function renderNewRisks(risks, tbodyId, onEdit) {
+  const tbody = document.getElementById(tbodyId);
+  tbody.innerHTML = '';
+  risks.forEach(r => {
+    const tr = document.createElement('tr');
+
+    if (onEdit) {
+      tr.appendChild(makeEditableTextCell(() => r.id, v => { r.id = v; onEdit(); }));
+
+      const tdDesc = document.createElement('td');
+      tdDesc.className = 'editable-cell';
+      function renderDescView() {
+        tdDesc.innerHTML = '';
+        const strong = document.createElement('strong');
+        strong.textContent = r.description;
+        const causeDiv = document.createElement('div');
+        causeDiv.style.cssText = 'font-size:.78rem;color:var(--muted);margin-top:.2rem';
+        causeDiv.textContent = r.cause;
+        tdDesc.appendChild(strong);
+        tdDesc.appendChild(causeDiv);
+        tdDesc.appendChild(_pencilBtn(editDescCell));
+      }
+      function editDescCell() {
+        tdDesc.innerHTML = '';
+        const form = document.createElement('div');
+        form.className = 'cell-edit-form';
+        form.appendChild(_label('Apraksts'));
+        const inp1 = document.createElement('input');
+        inp1.className = 'cell-editor'; inp1.value = r.description;
+        form.appendChild(inp1);
+        form.appendChild(_label('Cēlonis'));
+        const inp2 = document.createElement('input');
+        inp2.className = 'cell-editor'; inp2.value = r.cause;
+        form.appendChild(inp2);
+        form.appendChild(_editBtns(() => {
+          r.description = inp1.value.trim() || r.description;
+          r.cause = inp2.value.trim() || r.cause;
+          onEdit(); renderDescView();
+        }, renderDescView));
+        tdDesc.appendChild(form);
+      }
+      renderDescView();
+      tr.appendChild(tdDesc);
+
+      tr.appendChild(makeEditableCriterionCell(r.probability, onEdit));
+      tr.appendChild(makeEditableCriterionCell(r.impact, onEdit));
+      tr.appendChild(makeEditableCriterionCell(r.priority, onEdit));
+      tr.appendChild(makeEditableTextCell(() => r.mitigation, v => { r.mitigation = v; onEdit(); }, 'font-size:.82rem;max-width:200px'));
+    } else {
+      tr.appendChild(_plainCell(r.id));
+      const tdDesc = document.createElement('td');
+      const strong = document.createElement('strong');
+      strong.textContent = r.description;
+      const causeDiv = document.createElement('div');
+      causeDiv.style.cssText = 'font-size:.78rem;color:var(--muted);margin-top:.2rem';
+      causeDiv.textContent = r.cause;
+      tdDesc.appendChild(strong);
+      tdDesc.appendChild(causeDiv);
+      tr.appendChild(tdDesc);
+      tr.appendChild(makeCriterionCell(r.probability));
+      tr.appendChild(makeCriterionCell(r.impact));
+      tr.appendChild(makeCriterionCell(r.priority));
+      tr.appendChild(_plainCell(r.mitigation, 'font-size:.82rem;max-width:200px'));
+    }
+
+    tbody.appendChild(tr);
+  });
+}
+
+function renderUpdatedRisks(risks, tbodyId, onEdit) {
+  const tbody = document.getElementById(tbodyId);
+  tbody.innerHTML = '';
+  risks.forEach(r => {
+    const tr = document.createElement('tr');
+
+    if (onEdit) {
+      tr.appendChild(makeEditableTextCell(() => r.id, v => { r.id = v; onEdit(); }));
+      tr.appendChild(makeEditableStatusCell(r, onEdit));
+      tr.appendChild(makeEditableTextCell(() => r.reason, v => { r.reason = v; onEdit(); }, 'font-size:.82rem'));
+    } else {
+      tr.appendChild(_plainCell(r.id));
+      const tdStatus = document.createElement('td');
+      const badge = document.createElement('span');
+      badge.className = `badge-val ${valueBadgeClass(r.status)}`;
+      badge.textContent = r.status;
+      tdStatus.appendChild(badge);
+      tr.appendChild(tdStatus);
+      tr.appendChild(_plainCell(r.reason, 'font-size:.82rem'));
+    }
+
+    tbody.appendChild(tr);
+  });
+}
+
+function renderAnalysisResult(parsed, newTbodyId, updTbodyId, summaryId, onEdit) {
+  // onEdit = null → lasāms skats (vēsture); onEdit = funkcija → rediģējams skats (preview)
+  renderNewRisks(parsed.new_risks || [], newTbodyId, onEdit || null);
+  renderUpdatedRisks(parsed.updated_risks || [], updTbodyId, onEdit || null);
+  // Kopsavilkums
+  const s = parsed.summary || {};
+  const el = document.getElementById(summaryId);
+  el.innerHTML = '';
+  const level = document.createElement('div');
+  level.style.marginBottom = '.5rem';
+  const levelBadge = document.createElement('span');
+  levelBadge.className = `badge-val ${valueBadgeClass(s.overall_risk_level)}`;
+  levelBadge.textContent = `Kopējais risks: ${s.overall_risk_level || '—'}`;
+  level.appendChild(levelBadge);
+  el.appendChild(level);
+  if (s.key_concerns?.length) {
+    const h = document.createElement('strong');
+    h.textContent = 'Galvenās bažas:';
+    el.appendChild(h);
+    const ul = document.createElement('ul');
+    ul.style.cssText = 'margin:.3rem 0 .6rem 1.2rem;font-size:.875rem';
+    s.key_concerns.forEach(c => { const li = document.createElement('li'); li.textContent = c; ul.appendChild(li); });
+    el.appendChild(ul);
+  }
+  if (s.recommendations?.length) {
+    const h = document.createElement('strong');
+    h.textContent = 'Ieteikumi:';
+    el.appendChild(h);
+    const ul = document.createElement('ul');
+    ul.style.cssText = 'margin:.3rem 0 0 1.2rem;font-size:.875rem';
+    s.recommendations.forEach(c => { const li = document.createElement('li'); li.textContent = c; ul.appendChild(li); });
+    el.appendChild(ul);
+  }
+}
+
+// ─── AUTH ─────────────────────────────────────────────────────────────────────
+let authMode = 'login';
+
+function switchAuthTab(mode) {
+  authMode = mode;
+  const isLogin = mode === 'login';
+  setText('auth-title', isLogin ? 'Pieslēgšanās' : 'Reģistrācija');
+  setText('auth-sub', isLogin ? 'Ievadiet savus datus' : 'Izveidojiet jaunu kontu');
+  setText('auth-submit-btn', isLogin ? 'Pieslēgties' : 'Izveidot kontu');
+  const sw = document.getElementById('auth-switch');
+  sw.textContent = '';
+  const txt = document.createTextNode(isLogin ? 'Nav konta? ' : 'Jau ir konts? ');
+  const a = document.createElement('a');
+  a.textContent = isLogin ? 'Reģistrēties' : 'Pieslēgties';
+  a.onclick = () => switchAuthTab(isLogin ? 'register' : 'login');
+  sw.appendChild(txt);
+  sw.appendChild(a);
+  showMsg('auth-error', '');
+}
+
+async function authSubmit() {
+  const username = document.getElementById('auth-username').value.trim();
+  const password = document.getElementById('auth-password').value;
+  if (!username || !password) { showMsg('auth-error', 'Aizpildiet abus laukus'); return; }
+  try {
+    const endpoint = authMode === 'login' ? '/auth/login' : '/auth/register';
+    await api('POST', endpoint, { username, password });
+    if (authMode === 'register') {
+      showMsg('auth-error', 'Reģistrācija veiksmīga! Pieslēdzieties.', 'success');
+      switchAuthTab('login');
+    } else {
+      const me = await api('GET', '/auth/me');
+      currentUser = me.username;
+      enterApp();
+    }
+  } catch (e) {
+    showMsg('auth-error', e.message);
+  }
+}
+
+async function logout() {
+  await api('POST', '/auth/logout').catch(() => {});
+  currentUser = null;
+  document.getElementById('app-screen').classList.remove('visible');
+  document.getElementById('auth-screen').style.display = 'flex';
+}
+
+// ─── APP INIT ─────────────────────────────────────────────────────────────────
+async function enterApp() {
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('app-screen').classList.add('visible');
+  setText('topbar-user', currentUser || '');
+  await loadProjects();
+}
+
+window.addEventListener('load', async () => {
+  try {
+    const me = await api('GET', '/auth/me');
+    currentUser = me.username;
+    enterApp();
+  } catch {
+    document.getElementById('auth-screen').style.display = 'flex';
+  }
+});
+
+document.getElementById('auth-password').addEventListener('keydown', e => {
+  if (e.key === 'Enter') authSubmit();
+});
+
+// ─── NAVIGATION ───────────────────────────────────────────────────────────────
+function showPanel(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  document.getElementById('nav-' + name).classList.add('active');
+}
+
+// ─── PROJECTS ─────────────────────────────────────────────────────────────────
+let editingProjectId = null;
+
+async function loadProjects() {
+  try {
+    projects = await api('GET', '/projects');
+    renderProjectsSidebar();
+    renderProjectsPanel();
+    renderProjectSelect();
+  } catch (e) { console.warn('Projektu ielāde neizdevās:', e.message); }
+}
+
+function renderProjectsSidebar() {
+  const el = document.getElementById('sidebar-projects');
+  el.innerHTML = '';
+  projects.forEach(p => {
+    const div = document.createElement('div');
+    div.className = 'sidebar-item';
+    div.textContent = p.name;
+    div.onclick = () => selectProjectForAnalysis(p.id);
+    el.appendChild(div);
+  });
+}
+
+function renderProjectSelect() {
+  const sel = document.getElementById('analysis-project');
+  sel.innerHTML = '';
+  const def = document.createElement('option');
+  def.value = '';
+  def.textContent = '— izvēlieties projektu —';
+  sel.appendChild(def);
+  projects.forEach(p => {
+    const opt = document.createElement('option');
+    opt.value = p.id;
+    opt.textContent = p.name;
+    sel.appendChild(opt);
+  });
+}
+
+function renderProjectsPanel() {
+  const el = document.getElementById('projects-list');
+  el.innerHTML = '';
+  if (!projects.length) {
+    const p = document.createElement('p');
+    p.style.cssText = 'color:var(--muted);font-size:.9rem';
+    p.textContent = 'Nav projektu.';
+    el.appendChild(p);
+    return;
+  }
+  projects.forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'card';
+
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;align-items:center;gap:.75rem';
+
+    const info = document.createElement('div');
+    info.style.flex = '1';
+
+    const title = document.createElement('div');
+    title.className = 'card-title';
+    title.textContent = p.name;
+
+    const meta = document.createElement('div');
+    meta.className = 'card-meta';
+    meta.textContent = `Konteksts: ${p.project_context_name || '—'} | Reģistrs: ${p.risk_register_name || '—'}`;
+
+    const btnEdit = document.createElement('button');
+    btnEdit.className = 'btn btn-outline btn-sm';
+    btnEdit.textContent = 'Rediģēt';
+    btnEdit.onclick = () => openProjectEdit(p.id);
+
+    const btnDel = document.createElement('button');
+    btnDel.className = 'btn btn-danger btn-sm';
+    btnDel.textContent = 'Dzēst';
+    btnDel.onclick = () => deleteProject(p.id, p.name);
+
+    info.appendChild(title);
+    info.appendChild(meta);
+    row.appendChild(info);
+    row.appendChild(btnEdit);
+    row.appendChild(btnDel);
+    card.appendChild(row);
+    el.appendChild(card);
+  });
+}
+
+async function createProject() {
+  const name = document.getElementById('new-project-name').value.trim();
+  if (!name) return;
+  try {
+    await api('POST', '/projects', { name });
+    document.getElementById('new-project-name').value = '';
+    showMsg('project-create-msg', 'Projekts izveidots!', 'success');
+    await loadProjects();
+    renderProjectsPanel();
+  } catch (e) {
+    showMsg('project-create-msg', e.message, 'error');
+  }
+}
+
+function openProjectEdit(id) {
+  editingProjectId = id;
+  const p = projects.find(x => x.id === id);
+
+  const titleEl = document.getElementById('edit-project-title');
+  function renderTitleView() {
+    titleEl.innerHTML = '';
+    titleEl.appendChild(document.createTextNode('Rediģēt: '));
+    const nameSpan = document.createElement('span');
+    nameSpan.textContent = p.name;
+    const pencil = _pencilBtn(renderTitleEdit);
+    pencil.style.cssText = 'position:static;opacity:0;transition:opacity .15s;font-size:.9rem';
+    const wrap = document.createElement('span');
+    wrap.className = 'editable-cell';
+    wrap.style.cssText = 'display:inline-flex;align-items:center;gap:.3rem';
+    wrap.appendChild(nameSpan);
+    wrap.appendChild(pencil);
+    titleEl.appendChild(wrap);
+  }
+  function renderTitleEdit() {
+    titleEl.innerHTML = '';
+    titleEl.appendChild(document.createTextNode('Rediģēt: '));
+    const inp = document.createElement('input');
+    inp.className = 'cell-editor';
+    inp.style.cssText = 'font-size:1.1rem;font-weight:600;width:14rem;display:inline-block';
+    inp.value = p.name;
+    titleEl.appendChild(inp);
+    titleEl.appendChild(_editBtns(async () => {
+      const newName = inp.value.trim();
+      if (!newName) { renderTitleView(); return; }
+      try {
+        const fd = new FormData();
+        fd.append('name', newName);
+        await api('PUT', `/projects/${p.id}`, fd, true);
+        p.name = newName;
+        renderTitleView();
+        renderProjectsSidebar();
+        renderProjectSelect();
+        // Atjaunina arī kartes nosaukumu sarakstā
+        renderProjectsPanel();
+      } catch (e) {
+        showMsg('edit-project-msg', e.message, 'error');
+        renderTitleView();
+      }
+    }, renderTitleView));
+    inp.focus();
+    inp.select();
+  }
+  renderTitleView();
+
+  const ctxEl = document.getElementById('edit-ctx-current');
+  const regEl = document.getElementById('edit-reg-current');
+
+  if (p.project_context_name) {
+    ctxEl.className = 'file-name';
+    ctxEl.textContent = p.project_context_name;
+    document.getElementById('edit-ctx-dl').style.display = 'inline-block';
+  } else {
+    ctxEl.className = 'file-none';
+    ctxEl.textContent = 'Nav augšupielādēts';
+    document.getElementById('edit-ctx-dl').style.display = 'none';
+  }
+
+  if (p.risk_register_name) {
+    regEl.className = 'file-name';
+    regEl.textContent = p.risk_register_name;
+    document.getElementById('edit-reg-dl').style.display = 'inline-block';
+  } else {
+    regEl.className = 'file-none';
+    regEl.textContent = 'Nav augšupielādēts';
+    document.getElementById('edit-reg-dl').style.display = 'none';
+  }
+
+  clearFileInput('ctx');
+  clearFileInput('reg');
+  showMsg('edit-project-msg', '');
+  document.getElementById('project-edit-area').style.display = 'block';
+  document.getElementById('project-edit-area').scrollIntoView({ behavior: 'smooth' });
+}
+
+function onFileSelected(prefix) {
+  const input = document.getElementById(`edit-${prefix}-file`);
+  const newRow = document.getElementById(`edit-${prefix}-new-row`);
+  const newName = document.getElementById(`edit-${prefix}-new-name`);
+  if (input.files[0]) {
+    setText(newName, input.files[0].name);
+    newRow.style.display = 'flex';
+  } else {
+    newRow.style.display = 'none';
+  }
+}
+
+function clearFileInput(prefix) {
+  const input = document.getElementById(`edit-${prefix}-file`);
+  if (input) input.value = '';
+  const newRow = document.getElementById(`edit-${prefix}-new-row`);
+  if (newRow) newRow.style.display = 'none';
+}
+
+function closeProjectEdit() {
+  document.getElementById('project-edit-area').style.display = 'none';
+  editingProjectId = null;
+}
+
+async function deleteProject(id, name) {
+  if (!confirm(`Dzēst projektu "${name}"?\nTiks dzēstas arī visas tā analīzes. Šo nevar atsaukt.`)) return;
+  try {
+    await api('DELETE', `/projects/${id}`);
+    if (editingProjectId === id) closeProjectEdit();
+    await loadProjects();
+    showMsg('project-create-msg', 'Projekts dzēsts.', 'success');
+  } catch (e) {
+    showMsg('project-create-msg', e.message, 'error');
+  }
+}
+
+async function saveProjectFiles() {
+  if (!editingProjectId) return;
+  const fd = new FormData();
+  const ctx = document.getElementById('edit-ctx-file').files[0];
+  const reg = document.getElementById('edit-reg-file').files[0];
+  if (ctx) fd.append('project_context', ctx);
+  if (reg) fd.append('risk_register', reg);
+  try {
+    await api('PUT', `/projects/${editingProjectId}`, fd, true);
+    showMsg('edit-project-msg', 'Faili saglabāti!', 'success');
+    await loadProjects();
+    renderProjectsPanel();
+    // Atjaunina failu displeja blokus
+    const updated = projects.find(x => x.id === editingProjectId);
+    if (updated) {
+      const ctxEl = document.getElementById('edit-ctx-current');
+      const regEl = document.getElementById('edit-reg-current');
+      if (updated.project_context_name) {
+        ctxEl.className = 'file-name'; ctxEl.textContent = updated.project_context_name;
+        document.getElementById('edit-ctx-dl').style.display = 'inline-block';
+      }
+      if (updated.risk_register_name) {
+        regEl.className = 'file-name'; regEl.textContent = updated.risk_register_name;
+        document.getElementById('edit-reg-dl').style.display = 'inline-block';
+      }
+      clearFileInput('ctx');
+      clearFileInput('reg');
+    }
+  } catch (e) {
+    showMsg('edit-project-msg', e.message, 'error');
+  }
+}
+
+async function downloadProjectFile(fileType) {
+  if (!editingProjectId) return;
+  try {
+    const res = await fetch(`/projects/${editingProjectId}/${fileType}`, { credentials: 'include' });
+    if (!res.ok) { showMsg('edit-project-msg', 'Lejupielāde neizdevās'); return; }
+    const disposition = res.headers.get('content-disposition') || '';
+    const match = disposition.match(/filename="?([^"]+)"?/);
+    const filename = match ? match[1] : fileType + '.txt';
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+  } catch (e) {
+    showMsg('edit-project-msg', e.message);
+  }
+}
+
+function selectProjectForAnalysis(id) {
+  document.getElementById('analysis-project').value = id;
+  showPanel('analysis');
+}
+
+// ─── ANALYSIS (divpakāpju plūsma) ────────────────────────────────────────────
+async function runAnalysis() {
+  const project_id = parseInt(document.getElementById('analysis-project').value);
+  const story = document.getElementById('analysis-story').value.trim();
+
+  if (!project_id) { showMsg('analysis-error', 'Izvēlieties projektu'); return; }
+  if (!story) { showMsg('analysis-error', 'Ievadiet scenāriju'); return; }
+  showMsg('analysis-error', '');
+
+  const btn = document.getElementById('analysis-btn');
+  const stageEl = document.getElementById('analysis-stage');
+  const stageText = document.getElementById('analysis-stage-text');
+
+  btn.disabled = true;
+  btn.textContent = '';
+  const sp = document.createElement('span');
+  sp.className = 'spinner';
+  btn.appendChild(sp);
+  btn.appendChild(document.createTextNode(' Analizē...'));
+  document.getElementById('analysis-result').style.display = 'none';
+  pendingResult = null;
+
+  const stages = [
+    'Sagatavo datus un failus...',
+    'Sūta pieprasījumu LLM...',
+    'Gaida LLM atbildi...',
+    'Apstrādā rezultātu...',
+  ];
+  let stageIdx = 0;
+  setText(stageText, stages[0]);
+  stageEl.style.display = 'flex';
+  const stageTimer = setInterval(() => {
+    if (stageIdx < stages.length - 1) stageIdx++;
+    setText(stageText, stages[stageIdx]);
+  }, 6000);
+
+  try {
+    const preview = await api('POST', '/analysis/preview', { project_id, story });
+    const parsed = JSON.parse(preview.result_json);
+    pendingResult = { project_id, story, result_json: preview.result_json, parsed };
+    showResultPreview(parsed);
+  } catch (e) {
+    showMsg('analysis-error', e.message);
+  } finally {
+    clearInterval(stageTimer);
+    stageEl.style.display = 'none';
+    btn.disabled = false;
+    btn.textContent = 'Analizēt';
+  }
+}
+
+function showResultPreview(parsed) {
+  renderAnalysisResult(parsed, 'result-new-tbody', 'result-upd-tbody', 'result-summary', () => {
+    if (pendingResult) pendingResult.result_json = JSON.stringify(parsed);
+  });
+
+  // Pilnīgi atiestata commit bar (arī disabled un spinner no iepriekšējā saglabājuma)
+  setText('commit-bar-msg', 'Apstiprināt un saglabāt šo analīzi datu bāzē?');
+  document.getElementById('commit-bar-msg').style.color = 'var(--warn)';
+  const commitBtn = document.getElementById('commit-btn');
+  commitBtn.disabled = false;
+  commitBtn.innerHTML = 'Saglabāt';
+  commitBtn.style.display = 'inline-block';
+  const discardBtn = document.getElementById('discard-btn');
+  discardBtn.textContent = 'Atmest';
+  discardBtn.style.display = 'inline-block';
+
+  document.getElementById('analysis-result').style.display = 'block';
+  document.getElementById('analysis-result').scrollIntoView({ behavior: 'smooth' });
+}
+
+async function commitAnalysis() {
+  if (!pendingResult) return;
+  const btn = document.getElementById('commit-btn');
+  btn.disabled = true;
+  btn.textContent = '';
+  const commitSp = document.createElement('span');
+  commitSp.className = 'spinner';
+  btn.appendChild(commitSp);
+  try {
+    await api('POST', '/analysis', {
+      project_id: pendingResult.project_id,
+      story: pendingResult.story,
+      result_json: pendingResult.result_json,
+    });
+    pendingResult = null;
+    const msgEl = document.getElementById('commit-bar-msg');
+    msgEl.textContent = 'Analīze saglabāta datu bazē.';
+    msgEl.style.color = 'var(--success)';
+    btn.style.display = 'none';
+    document.getElementById('discard-btn').textContent = 'Aizvērt';
+  } catch (e) {
+    showMsg('analysis-error', e.message);
+    btn.disabled = false;
+    btn.textContent = 'Saglabāt';
+  }
+}
+
+function discardAnalysis() {
+  document.getElementById('analysis-result').style.display = 'none';
+  pendingResult = null;
+}
+
+// ─── HISTORY ──────────────────────────────────────────────────────────────────
+async function loadHistory() {
+  const el = document.getElementById('history-list');
+  document.getElementById('history-detail').style.display = 'none';
+  el.style.display = 'block';
+  el.innerHTML = '';
+  try {
+    const analyses = await api('GET', '/analysis');
+    if (!analyses.length) {
+      const p = document.createElement('p');
+      p.style.cssText = 'color:var(--muted);font-size:.9rem';
+      p.textContent = 'Nav analīžu vēstures.';
+      el.appendChild(p);
+      return;
+    }
+    analyses.forEach(a => {
+      const proj = projects.find(p => p.id === a.project_id);
+      const item = document.createElement('div');
+      item.className = 'history-item';
+
+      const header = document.createElement('div');
+      header.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:.5rem';
+
+      const name = document.createElement('strong');
+      name.textContent = proj ? proj.name : `Projekts #${a.project_id}`;
+      name.style.cursor = 'pointer';
+      name.onclick = () => showHistoryDetail(a.id);
+
+      const right = document.createElement('div');
+      right.style.cssText = 'display:flex;align-items:center;gap:.5rem;flex-shrink:0';
+
+      const date = document.createElement('span');
+      date.style.cssText = 'font-size:.78rem;color:var(--muted)';
+      date.textContent = a.created_at.slice(0, 16);
+
+      const btnDel = document.createElement('button');
+      btnDel.className = 'btn btn-danger btn-sm';
+      btnDel.textContent = 'Dzēst';
+      btnDel.onclick = (e) => { e.stopPropagation(); deleteAnalysis(a.id); };
+
+      const preview = document.createElement('div');
+      preview.className = 'story-preview';
+      preview.style.cursor = 'pointer';
+      preview.textContent = a.story;
+      preview.onclick = () => showHistoryDetail(a.id);
+
+      right.appendChild(date);
+      right.appendChild(btnDel);
+      header.appendChild(name);
+      header.appendChild(right);
+      item.appendChild(header);
+      item.appendChild(preview);
+      el.appendChild(item);
+    });
+  } catch (e) {
+    const alert = document.createElement('div');
+    alert.className = 'alert alert-error';
+    alert.textContent = e.message;
+    el.appendChild(alert);
+  }
+}
+
+let currentHistoryAnalysis = null; // { id, story, parsed }
+
+async function showHistoryDetail(id) {
+  try {
+    const a = await api('GET', `/analysis/${id}`);
+    const parsed = JSON.parse(a.result_json);
+    currentHistoryAnalysis = { id: a.id, story: a.story, parsed };
+    document.getElementById('history-list').style.display = 'none';
+    renderAnalysisResult(parsed, 'history-new-tbody', 'history-upd-tbody', 'history-summary');
+    document.getElementById('history-detail').style.display = 'block';
+  } catch (e) {
+    showMsg('history-error', e.message);
+  }
+}
+
+function closeHistoryDetail() {
+  document.getElementById('history-detail').style.display = 'none';
+  document.getElementById('history-list').style.display = 'block';
+  currentHistoryAnalysis = null;
+}
+
+function downloadHistoryJson() {
+  if (!currentHistoryAnalysis) return;
+  const blob = new Blob(
+    [JSON.stringify(currentHistoryAnalysis.parsed, null, 2)],
+    { type: 'application/json' }
+  );
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `analysis_${currentHistoryAnalysis.id}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+async function deleteAnalysis(id) {
+  if (!confirm('Dzēst šo analīzi? Šo nevar atsaukt.')) return;
+  try {
+    await api('DELETE', `/analysis/${id}`);
+    await loadHistory();
+  } catch (e) {
+    showMsg('history-error', e.message);
+  }
+}
+
+// ─── CONFIG ───────────────────────────────────────────────────────────────────
+let configHasApiKey = false;
+
+async function loadConfig() {
+  try {
+    const cfg = await api('GET', '/config/llm');
+    configHasApiKey = cfg.has_api_key;
+    document.getElementById('cfg-base-url').value = cfg.base_url || '';
+    document.getElementById('cfg-model').value = cfg.model || '';
+    document.getElementById('cfg-api-key').placeholder = cfg.has_api_key
+      ? '(API atslēga saglabāta — ievadiet jaunu, lai mainītu)'
+      : 'sk-...';
+  } catch (e) {
+    configHasApiKey = false;
+    console.warn('LLM konfigurācija vēl nav iestatīta:', e.message);
+  }
+}
+
+async function saveConfig() {
+  const base_url = document.getElementById('cfg-base-url').value.trim();
+  const model = document.getElementById('cfg-model').value.trim();
+  const api_key = document.getElementById('cfg-api-key').value.trim();
+  if (!base_url || !model) {
+    showMsg('config-msg', 'Aizpildiet Base URL un modeļa laukus', 'error');
+    return;
+  }
+  if (!api_key && !configHasApiKey) {
+    showMsg('config-msg', 'API atslēga ir obligāta pirmajā reizē', 'error');
+    return;
+  }
+  try {
+    const body = api_key ? { api_key, base_url, model } : { base_url, model };
+    await api('PUT', '/config/llm', body);
+    showMsg('config-msg', 'Konfigurācija saglabāta!', 'success');
+    document.getElementById('cfg-api-key').value = '';
+    loadConfig();
+  } catch (e) {
+    showMsg('config-msg', e.message, 'error');
+  }
+}
+</script>
+</body>
+</html>

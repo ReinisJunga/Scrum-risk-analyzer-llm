@@ -1,0 +1,312 @@
+{
+  "project_overview": {
+    "story_id": "650.1",
+    "story_title": "Pamatlīdzekļu kartītes 'Ekspluatācijā līdz' aprēķina loģikas maiņa",
+    "module": "Pamatlīdzekļi",
+    "current_status": "Done",
+    "testing_completed": "15.11.2024",
+    "version": "650.0 #33816",
+    "programmer": "Programmētājs 2",
+    "product_owner": "Produkta īpašnieks 1",
+    "key_changes": "Noņemti '-1 diena' no aprēķina loģikas. Jaunā loģika: norma spēkā no + norma (bez '-1 dienas')"
+  },
+  "new_risks": [
+    {
+      "id": "NR-01",
+      "description": "Robežvērtības datumu aprēķinos var nedarboties pareizi production",
+      "cause": "Datuma aprēķina loģika (norma spēkā no + norma) darbojas dažādi pēc mēneša garuma. Stāvā dots piemērs: 31.03+1mēn=30.04. Testēšanā var nebūt pārbaudīti VISI mēneša beigu kombinācijas production scenārijiem.",
+      "probability": {
+        "value": "Medium",
+        "comment": "Testēšana beidzās 15.11.2024, taču robežvērtības testi ir sarežģīti un var nebūt pilnībā aptvēruši visus mēnešu kombinācijas, gadu maiņas, leap year gadījumus. Varbūtība dažai bāzei būtu bugs ir vidēja."
+      },
+      "impact": {
+        "value": "High",
+        "comment": "Nepareizs 'Ekspluatācijā līdz' datums var novest pie: 1) nolietojuma aprēķinu kļūdām, 2) grāmatvedības nesakarībām, 3) auditor ijas problēmām. Financiāls impakts var būt augsts daudzu PL gadījumā."
+      },
+      "priority": {
+        "value": "High",
+        "comment": "Varbūtība (Medium) x Ietekme (High) = Augsts. Pat ja 'Done', production datumi var izvēlēties nestandarta mēnešu kombinācijas, kur risks augsts."
+      },
+      "mitigation": "1) Post-release monitoring: pārbaudīt production PL datu log 4 nedēļas pēc izlaišanas - vai laukā 'Ekspluatācijā līdz' parādās neparasti datumi. 2) Klientiem sūtīt bezmaksas validācijas query: SELECT * WHERE 'Ekspluatācijā līdz' = last_day_of_month - šis varētu identificēt potenciālās problēmas. 3) Definēt hotfix procesu, ja problēmas konstatētas."
+    },
+    {
+      "id": "NR-02",
+      "description": "Nolietojuma aprēķinu variācijas ar dažādām metodēm netiek pilnībā validētas",
+      "cause": "Programmētājs (komentārs): 'Jāpārbauda aprakstītie scenāriji ar dažādām nolietojuma metodēm/veidiem'. Tas nozīmē, ka dažādu nolietojuma metožu kombinācijas var nebūt pilnībā testētas. Lineārā, ģeometriskā, aritmētiskā, konstanta summa, vienmērīgā - katrai var būt sava aprēķina loģika ietekme uz atlikušiem mēnešiem."
+      ],
+      "probability": {
+        "value": "Medium",
+        "comment": "Komentārs norāda uz netestēto scenāriju esamību. Varbūtība, ka vismaz viena nolietojuma metode nav pilnībā testēta, ir vidēja. Testēšanas laiks bija 11 nedēļas (29.07-15.11), bet 'dažādu metožu scenāri' var nebūt pilnvērtīgi apsegti."
+      },
+      "impact": {
+        "value": "High",
+        "comment": "Ja viena nolietojuma metode darbojas nepareizi, to var aizmirst vairāku mēnešu vai gadu. Impakts uz nolietojuma aprēķinu, pārskatiem ir augsts."
+      },
+      "priority": {
+        "value": "High",
+        "comment": "Varbūtība (Medium) x Ietekme (High) = Augsts. Programmētāja komentārs ir skaidrs signs par potenciālo risku."
+      },
+      "mitigation": "1) Post-release validation: izveidot query, kas aprēķina nolietojumu katrai metodei un salīdzina ar iepriekšējiem mēnešiem - jāredz skaits lineārs/pareizs. 2) Detalizēts nolietojuma regresijas tests ar 10+ test cases katrai metodei (MINIMUM 70 test cases). 3) Dokumentēt katras metodes aprēķina log production gadalā."
+    },
+    {
+      "id": "NR-03",
+      "description": "XLS importa funkcionalitāte var nebūt sinhronizēta ar UI aprēķinu",
+      "cause": "Stāvā punkts 4: 'Jāpārbauda vai importējot ar xls arī aizpildās \"Eksplutācijā līdz\"'. XLS imports ir atsevišķa koda daļa, un risks, ka imports netika atjaunināts paralēli ar UI loģiku ir noticis, ir reāls.",
+      "probability": {
+        "value": "Low",
+        "comment": "Ja kods bija labots kopā, XLS imports iespējams ir sinhronizēts. Bet 'jāpārbauda' komentārs stāvā norāda uz potenciālu neizpildi. Varbūtība - zema, bet risks iespējams."
+      },
+      "impact": {
+        "value": "Medium",
+        "comment": "XLS imports ir bulkā operāciju scenārij - ja nepareizi, tas varētu ietekmēt lielu PL skaitu uzreiz. Bet šis path ir specializēts."
+      },
+      "priority": {
+        "value": "Low",
+        "comment": "Varbūtība (Low) x Ietekme (Medium) = Zems/Vidējs. Tomēr pastāv risks, ja XLS imports netika testēts properly."
+      },
+      "mitigation": "1) Post-release test: izveidot XLS failu ar test PL datiem, importēt, pārbaudīt vai 'Ekspluatācijā līdz' laiks aizpildās pareizi. 2) Dokumentēt XLS import test rezultātus. 3) Ja problēmas - ātrs hotfix."
+    },
+    {
+      "id": "NR-04",
+      "description": "Nemateriālo ieguldījumu (NI) kartītes var nebūt pilnībā testētas",
+      "cause": "Stāvā: 'Aprēķins attiecas uz ... Nemateriālajiem ieguldījumu kartītēm'. Taču praktiskā testēšana var fokusējusies uz PL kartītēm, NI var būt aizmirsta. NI kartītes ir atsevišķs dokumentu tips ar savu UI un loģiku."
+      ],
+      "probability": {
+        "value": "Medium",
+        "comment": "NI kartītes ir mazāk lietots PL fragments. Varbūtība, ka testēšana fokusējās uz PL un NI netika pilnībā pārbaudīta, ir vidēja. Tas ir bieži gadījums Scrum projektlos."
+      },
+      "impact": {
+        "value": "Medium",
+        "comment": "NI kartītes uzskaites kļūdas var ietekmēt nemateriālo ieguldījumu grāmatvedību un atskaitēs parādīties nesakarības."
+      },
+      "priority": {
+        "value": "Medium",
+        "comment": "Varbūtība (Medium) x Ietekme (Medium) = Vidējs. NI kartītes jāvalidē post-release."
+      },
+      "mitigation": "1) Post-release check: pārbaudīt production NI kartītes - vai 'Ekspluatācijā līdz' laiki ir pareizi. 2) Klientiem sūtīt instrukciju: 'Pārbaudiet NI kartītes, lai pārliecinātos par jaunas loģikas pareizību'. 3) Definēt hotfix, ja NI kartītēs konstatētas kļūdas."
+    },
+    {
+      "id": "NR-05",
+      "description": "PL ārpusbilances (ĀB) kartītes var būt atlasītas nepilnīgi",
+      "cause": "Stāvā: 'PL ĀB iekļaušana ekspluatācijā. Te ir divas kategorijas dokumenta info blokā: ĀB rekonstrukcija un PL ĀB iekļaušana ekspluatācijā'. Risks, ka viena no šīm apakškategorijām netika pilnībā testēta."
+      ],
+      "probability": {
+        "value": "Low",
+        "comment": "ĀB kartītes ir specializēts scenārij, un testēšana var fokusējusies uz pamatbilances PL. Varbūtība, ka ĀB pilnībā testētas, ir zema. Bet tas ir specifisks risks."
+      },
+      "impact": {
+        "value": "Medium",
+        "comment": "ĀB kartītes uzskaites kļūdas var ietekmēt ārpusbilances uzskaiti un auditor ijas procesa."
+      },
+      "priority": {
+        "value": "Low",
+        "comment": "Varbūtība (Low) x Ietekme (Medium) = Zems. Specifisks risks, bet jāvalidē post-release."
+      },
+      "mitigation": "1) Post-release check: pārbaudīt production ĀB kartītes ar abām apakškategorijām. 2) Klientiem ar ĀB kartītēm sūtīt validācijas instrukciju. 3) Monitorēt ĀB kļūdu reportus."
+    },
+    {
+      "id": "NR-06",
+      "description": "Vides parametra 'Ekspluatācijas datuma aizpilde' nerespektēšana",
+      "cause": "Sistēmai ir parametrs 'Ekspluatācijas datuma aizpilde PL iegādē' ar diviem variantiem. Aprēķina loģika var nerespektēt šo parametru production vidē ar dažādiem uzņēmuma konfigurācijām."
+      ],
+      "probability": {
+        "value": "Low",
+        "comment": "Ja kods bija labots, parametrs iespējams ir implantēts. Varbūtība, ka parametrs netiek respektēts - zema. Bet variants 'Aizpilda vienmēr' var izsaukt negaidītu uzvedību dažās konfigurācijās."
+      },
+      "impact": {
+        "value": "Medium",
+        "comment": "Parametra ignorēšana var izsaukt datu neatbilstības uzņēmumiem ar skaitu konfigurācijas."
+      },
+      "priority": {
+        "value": "Low",
+        "comment": "Varbūtība (Low) x Ietekme (Medium) = Zems. Tomēr jāvalidē."
+      },
+      "mitigation": "1) Post-release check: pārbaudīt uzņēmumus ar abiem parametra variantiem 'Aizpilda, ja tukšs' un 'Aizpilda vienmēr' - vai loģika darbojas pareizi. 2) Klientiem sūtīt instrukciju par parametra darbību. 3) Monitorēt support reportus par šo tēmu."
+    },
+    {
+      "id": "NR-07",
+      "description": "Manuāli ievadīts 'Ekspluatācijā līdz' datums var tikt atsīkts",
+      "cause": "Stāvā: 'Jāsaglabā iespējas datumu ievadīt manuāli vai atstāt tukšu.' Production vidē operators var manuāli ievadīt datumu, un dokumenta izpildes laikā tas var tikt atsīkts ar aprēķina loģiku."
+      ],
+      "probability": {
+        "value": "Low",
+        "comment": "Ja kods ir labots pareizi, manuālais datums jārespektē. Varbūtība - zema, bet operators var sūtīt reportus par datuma izmaiņām."
+      },
+      "impact": {
+        "value": "High",
+        "comment": "Manuālā datuma atsīkšana var izsaukt operacionālo kļūdu un neuzticību sistēmai."
+      },
+      "priority": {
+        "value": "Medium",
+        "comment": "Varbūtība (Low) x Ietekme (High) = Vidējs. Jāmonitorē pēc release."
+      },
+      "mitigation": "1) Post-release monitoring: pārbaudīt support reportus par 'Ekspluatācijā līdz' datuma izmaiņām. 2) Klientiem sūtīt instrukciju: 'Ja jūs manuāli ievadāt datumu, tas jāsaglabājas - ziņojiet mums, ja tas tiek mainīts'. 3) Definēt hotfix."
+    }
+  ],
+  "existing_risks_status": [
+    {
+      "id": "R-01",
+      "status": "PARTIALLY_RESOLVED",
+      "reason": "Datuma aprēķina kļūda risks ir DALĒJI ATRISINĀTS versijā 650.1, taču post-release risks joprojām pastāv (skat. NR-01). Jaunā loģika (bez '-1 dienas') ir implementēta, bet nestandarta mēnešu kombinācijas var joprojām radīt problēmas.",
+      "residual_risk": "Medium-High"
+    },
+    {
+      "id": "R-02",
+      "status": "PARTIALLY_RESOLVED",
+      "reason": "Rekonstrukcijas aprēķina loģika ir atjaunināta, bet programmētāja komentārs norāda uz nepilnīgu testēšanu ar dažādām nolietojuma metodēm.",
+      "residual_risk": "Medium"
+    },
+    {
+      "id": "R-03",
+      "status": "PARTIALLY_RESOLVED",
+      "reason": "Nolietojuma aprēķini ir aktualizēti, bet testēšanā var nebūt 100% aptvērti visi nolietojuma metožu scenāriji. Programmētāja komentārs apliecina šo.",
+      "residual_risk": "Medium"
+    },
+    {
+      "id": "R-04",
+      "status": "UNRESOLVED",
+      "reason": "XLS importa testēšana nav apliecinājusies. Stāvā joprojām ir 'jāpārbauda', bet nav skaidrs, vai to patiešām testēja.",
+      "residual_risk": "Low-Medium"
+    },
+    {
+      "id": "R-05",
+      "status": "PARTIALLY_RESOLVED",
+      "reason": "Vides parametra darbība ir iespējams implementēta, bet production validācija nav veikta.",
+      "residual_risk": "Low"
+    },
+    {
+      "id": "R-06",
+      "status": "PARTIALLY_RESOLVED",
+      "reason": "Manuālā datuma saglabāšana ir iespējams implementēta, bet reālā operatora uzvedība production nav validēta.",
+      "residual_risk": "Low"
+    },
+    {
+      "id": "R-07",
+      "status": "UNRESOLVED",
+      "reason": "Vēsturisko datu ietekme tiek uzskatīta par nerisku, jo upgrade politika nav definēta. Version 650.1 neizdarbina automātisku vēsturisko PL pārrēķinu.",
+      "residual_risk": "Low"
+    },
+    {
+      "id": "R-08",
+      "status": "PARTIALLY_RESOLVED",
+      "reason": "Robežvērtību testēšana ir veikta, taču visas kombinācijas var nebūt aptvērtas. Production mēnešu kombinācijas var būt nestandarta.",
+      "residual_risk": "Medium"
+    },
+    {
+      "id": "R-09",
+      "status": "PARTIALLY_RESOLVED",
+      "reason": "PL ĀB kartītes ir iespējams testētas, bet nebūt pilnībā.",
+      "residual_risk": "Low"
+    },
+    {
+      "id": "R-10",
+      "status": "PARTIALLY_RESOLVED",
+      "reason": "Nemateriālo ieguldījumu kartītes ir iespējams testētas, bet nebūt ar visu detalizāciju.",
+      "residual_risk": "Low-Medium"
+    }
+  ],
+  "post_release_validation_plan": [
+    {
+      "priority": "CRITICAL",
+      "validation": "Robežvērtības datumi: Pārbaudīt production PL datus, kur 'Ekspluatācijā līdz' ir mēneša beigas (31.01, 31.03, 31.05, u.c.). Pārliecināties, ka aprēķins ir pareizs (piemēram, 31.03+1mēn=30.04).",
+      "duration": "1-2 nedēļas pēc release",
+      "owner": "Produkta īpašnieks 1 + QA"
+    },
+    {
+      "priority": "HIGH",
+      "validation": "Nolietojuma metožu validācija: Pārbaudīt nolietojuma aprēķinus katrai metodei (lineāra, ģeometriskā, aritmētiskā, konstanta summa, vienmērīgā, izstrāde). Salīdzināt ar iepriekšējiem mēnešiem.",
+      "duration": "2-3 nedēļas pēc release",
+      "owner": "QA, Nolietojuma eksperts"
+    },
+    {
+      "priority": "MEDIUM",
+      "validation": "NI kartītes: Pārbaudīt production NI kartītes ar 'Ekspluatācijā līdz' laukiem. Pārliecināties, ka aprēķins ir pareizs.",
+      "duration": "1-2 nedēļas pēc release",
+      "owner": "QA"
+    },
+    {
+      "priority": "MEDIUM",
+      "validation": "XLS importa tests: Importēt XLS failu ar test PL datiem rekonstrukcijai, pārbaudīt vai 'Ekspluatācijā līdz' aizpildās pareizi.",
+      "duration": "1 nedēļa pēc release",
+      "owner": "QA"
+    },
+    {
+      "priority": "MEDIUM",
+      "validation": "PL ĀB kartītes: Pārbaudīt production ĀB kartītes ar abām apakškategorijām.",
+      "duration": "1 nedēļa pēc release",
+      "owner": "QA"
+    },
+    {
+      "priority": "LOW",
+      "validation": "Vides parametra validācija: Pārbaudīt uzņēmumus ar 'Ekspluatācijas datuma aizpilde' parametra variantiem.",
+      "duration": "1 nedēļa pēc release",
+      "owner": "QA"
+    }
+  ],
+  "support_communication": [
+    {
+      "audience": "Klienti",
+      "topic": "Jauna aprēķina loģika - bez '-1 dienas'",
+      "message": "Versijā 650.1 tika mainīta 'Ekspluatācijā līdz' lauks aprēķina loģika. Jaunā loģika: norma spēkā no + norma (bez '-1 dienas'). Lūdzu pārbaudiet savus PL datus un pārliecinieties par pareizību. Jautājumus - sūtiet mums.",
+      "timing": "Pirms release"
+    },
+    {
+      "audience": "Support komanda",
+      "topic": "Robežvērtības datumi",
+      "message": "Post-release monitorējiet reportus par 'Ekspluatācijā līdz' datumiem, īpaši mēneša beigas (31.01, 31.03, u.c.). Ja problēmas - uzreiz reportējiet.",
+      "timing": "Pirms release"
+    },
+    {
+      "audience": "Klienti",
+      "topic": "Nolietojuma aprēķinu validācija",
+      "message": "Pēc 650.1 release, pārbaudiet nolietojuma aprēķinus ar visām nolietojuma metodēm. Ja konstatējat nesakarības - reportējiet mums.",
+      "timing": "2 nedēļas pēc release"
+    }
+  ],
+  "summary": {
+    "overall_risk_level": "MEDIUM",
+    "status": "Done (15.11.2024)",
+    "residual_risks": 7,
+    "critical_validations": 2,
+    "key_takeaways": [
+      "Story 650.1 ir sekmīgi implementēta - bez '-1 dienas' no aprēķina loģikas",
+      "Testēšana ir pabeigta (11 nedēļas), bet programmētāja komentāri norāda uz potenciāliem netestētiem scenārijiem",
+      "Post-release validācija ir KRITISKI svarīga, lai identificētu production kļūdas ar robežvērtības datumiem",
+      "Nolietojuma metožu validācija ir prioritāte, jo liels impakts uz finanšu grāmatvedību",
+      "NI kartītes, ĀB kartītes un XLS imports jāvalidē, bet to risks ir zemāks nekā robežvērtības datumi",
+      "Support komunikācija jāsāk tūlīt pēc release, lai klienti paši var validēt izmaiņas"
+    ],
+    "recommendations": [
+      {
+        "priority": "CRITICAL",
+        "action": "Post-release robežvērtības datumu monitoring - pirmās 4 nedēļas pēc release",
+        "owner": "Product Owner + QA"
+      },
+      {
+        "priority": "CRITICAL",
+        "action": "Nolietojuma aprēķinu validācija ar visām metodēm - pirmās 3 nedēļas pēc release",
+        "owner": "QA + Nolietojuma eksperts"
+      },
+      {
+        "priority": "HIGH",
+        "action": "Definēt hotfix procedūru, ja robežvērtības problēmas konstatētas",
+        "owner": "DevOps + Product Owner"
+      },
+      {
+        "priority": "MEDIUM",
+        "action": "Client komunikācija par jaunā loģiku un pašvalidāciju",
+        "owner": "Product Owner + Support"
+      },
+      {
+        "priority": "MEDIUM",
+        "action": "Post-release monitoring - NI kartītes, ĀB kartītes, XLS imports",
+        "owner": "QA + Support"
+      },
+      {
+        "priority": "LOW",
+        "action": "Dokumentēt visus post-release validācijas rezultātus nākamajam sprintam",
+        "owner": "QA"
+      }
+    ]
+  }
+}

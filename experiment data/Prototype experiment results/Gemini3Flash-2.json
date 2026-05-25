@@ -1,0 +1,75 @@
+{
+  "new_risks": [
+    {
+      "id": "R-NEW-01",
+      "description": "Nekonsekventa datumu loģika starp manuālo ievadi un automātisko pārrēķinu.",
+      "cause": "Uzdevums prasa saglabāt iespēju ievadīt datumu manuāli, taču nav definēts, vai manuāli ievadīts datums ir jāpārraksta, ja lietotājs dokumentā maina 'Normu' vai 'Ekspluatācijā no' datumu.",
+      "probability": {
+        "value": "High",
+        "comment": "SCRUM vidē bieži rodas konflikti starp lietotāja ievadi un automātiskajiem triggeriem, ja nav stingru UI noteikumu."
+      },
+      "impact": {
+        "value": "Medium",
+        "comment": "Var izraisīt lietotāju neapmierinātību un datu integritātes zudumu, ja sistēma patvaļīgi izmaina lietotāja manuāli fiksētu termiņu."
+      },
+      "priority": {
+        "value": "Medium",
+        "comment": "Nepieciešams skaidrs UI/UX lēmums pirms izstrādes pabeigšanas."
+      },
+      "mitigation": "Ieviest brīdinājuma paziņojumu (Prompt), ja lietotājs maina parametrus, kas ietekmē jau manuāli labotu 'Ekspluatācijā līdz' lauku, jautājot, vai veikt pārrēķinu."
+    },
+    {
+      "id": "R-NEW-02",
+      "description": "Sistēmas veiktspējas kritums pie liela apjoma XLS importa rekonstrukcijas dokumentos.",
+      "cause": "Jaunā datumu aprēķina loģika ar kalendāro dienu validāciju (piem. 31.03 -> 30.04) var būt resursietilpīgāka, ja tiek importēti tūkstošiem PL vienlaicīgi.",
+      "probability": {
+        "value": "Low",
+        "comment": "Horizon parasti apstrādā šādas operācijas efektīvi, bet sarežģīta datumu aritmētika cilpās var radīt aiztures."
+      },
+      "impact": {
+        "value": "Low",
+        "comment": "Ietekmē tikai importa procesa ilgumu, nevis datu precizitāti."
+      },
+      "priority": {
+        "value": "Low",
+        "comment": "Zema prioritāte, ja vien netiek ziņots par sistēmas sastingšanu."
+      },
+      "mitigation": "Veikt slodzes testu ar XLS failu, kas satur >1000 rindas, mērot laiku jaunajai aprēķina funkcijai."
+    }
+  ],
+  "updated_risks": [
+    {
+      "id": "R-01",
+      "status": "increased",
+      "reason": "Uzdevums tieši maina šo loģiku, noņemot '-1 diena'. Jebkura kļūda implementācijā tieši ietekmēs visus PL moduļa pamatdokumentus."
+    },
+    {
+      "id": "R-03",
+      "status": "increased",
+      "reason": "Tā kā 'Ekspluatācijā līdz' datums tiek pagarināts par 1 dienu, lineārā nolietojuma metodei, kas balstās uz atlikušo periodu, var rasties nobīdes pēdējā mēneša aprēķinā."
+    },
+    {
+      "id": "R-07",
+      "status": "increased",
+      "reason": "Dokumentācijā nav minēts, vai jaunā loģika jāpiemēro tikai jauniem dokumentiem. Pastāv risks, ka, atverot un pārrēķinot vecu dokumentu, datums mainīsies, radot nesakritību ar grāmatvedības vēsturi."
+    },
+    {
+      "id": "R-08",
+      "status": "increased",
+      "reason": "Uzdevumā dotie piemēri (31.03 + 1 mēn = 30.04) skaidri norāda uz nepieciešamību pēc specifiskas kalendārās loģikas, kas palielina kļūdu iespējamību pie mēnešu beigām."
+    }
+  ],
+  "summary": {
+    "overall_risk_level": "High",
+    "key_concerns": [
+      "Kritiskākais punkts ir '-1 dienas' nosacījuma izņemšana, kas fundamentāli maina PL kalpošanas laika beigu datumu sistēmā.",
+      "Rekonstrukcijas dokumentu XLS imports var kļūt par vājo posmu, ja netiks izmantota identiska aprēķina bibliotēka kā UI formās.",
+      "Vēsturisko datu integritāte pēc sistēmas atjaunināšanas (upgrade) nav atrunāta."
+    ],
+    "recommendations": [
+      "Izveidot automatizētu unit-testu komplektu visiem uzdevumā minētajiem datumu piemēriem (15.03, 31.03, 30.04 utt.).",
+      "Nodrošināt, ka 'Ekspluatācijā līdz' datuma pārrēķins notiek tikai tad, ja lauks ir tukšs vai ja lietotājs ir izmainījis 'Normu'/'Ekspluatācijā no' datumu (izvairīties no nepamatotas manuālo datu pārrakstīšanas).",
+      "Pārbaudīt 'Sliekšņa' (R-03) ietekmi nolietojuma dokumentos, jo pagarināts termiņš var ietekmēt pēdējā mēneša nolietojuma summas noapaļošanu."
+    ]
+  }
+}

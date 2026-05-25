@@ -1,0 +1,127 @@
+{
+  "new_risks": [
+    {
+      "id": "NR-01",
+      "description": "DatiBezBug uzdevums var radīt nepilnīgu validāciju scenāriju pārklājumu",
+      "cause": "Fokuss uz “bez bug” rezultātu var neietvert visus edge-case scenārijus (piem., negatīvas vērtības, tukši lauki, robežgadījumi)",
+      "probability": {
+        "value": "Medium",
+        "comment": "SCRUM sprintos bieži fokusējas uz galvenajiem scenārijiem, nevis pilnu testu pārklājumu"
+      },
+      "impact": {
+        "value": "High",
+        "comment": "Neredzēti edge-case bugi var parādīties produkcijā un ietekmēt finanšu datus un dokumentu ģenerēšanu"
+      },
+      "priority": {
+        "value": "High",
+        "comment": "Vidēja varbūtība + augsta ietekme uz sistēmas uzticamību"
+      },
+      "mitigation": "Izveidot testu checklist ar edge-case scenārijiem un iekļaut tos Definition of Done; izmantot automatizētus testus"
+    },
+    {
+      "id": "NR-02",
+      "description": "Nepilnīga datu validācija pirms ielādes rada kļūdas dokumentu ģenerēšanā",
+      "cause": "Validācija var notikt tikai pēc apstrādes (žurnālā), nevis pirms tās",
+      "probability": {
+        "value": "High",
+        "comment": "Manual apraksta žurnāla izmantošanu kļūdu identificēšanai pēc ielādes :contentReference[oaicite:0]{index=0}"
+      },
+      "impact": {
+        "value": "Medium",
+        "comment": "Kļūdas rada atkārtotu darbu un datu labošanu, bet ir atgriezeniski"
+      },
+      "priority": {
+        "value": "High",
+        "comment": "Augsta varbūtība padara risku kritisku sprinta efektivitātei"
+      },
+      "mitigation": "Ieviest pre-validācijas mehānismu pirms datu apstrādes (fail-fast pieeja)"
+    },
+    {
+      "id": "NR-03",
+      "description": "Nepareiza Excel datu ievade (cilvēkfaktors) rada neatbilstības sistēmā",
+      "cause": "Dati tiek sagatavoti ārpus sistēmas bez stingras kontroles",
+      "probability": {
+        "value": "High",
+        "comment": "Excel ievade vienmēr ir pakļauta manuālām kļūdām"
+      },
+      "impact": {
+        "value": "Medium",
+        "comment": "Ietekmē konkrētus dokumentus un var prasīt atkārtotu ielādi"
+      },
+      "priority": {
+        "value": "High",
+        "comment": "Augsta varbūtība + vidēja ietekme"
+      },
+      "mitigation": "Izmantot standartizētas Excel veidnes ar validācijas noteikumiem (dropdown, required fields)"
+    },
+    {
+      "id": "NR-04",
+      "description": "Nepareiza dokumentu sadalīšana (pēc atbildīgā vai rindu skaita) var neatbilst biznesa loģikai",
+      "cause": "Automātiskā sadalīšana balstīta uz tehniskiem parametriem, nevis biznesa vajadzībām",
+      "probability": {
+        "value": "Medium",
+        "comment": "Atkarīgs no konkrētā datu apjoma un struktūras"
+      },
+      "impact": {
+        "value": "Medium",
+        "comment": "Var radīt neskaidrību lietotājiem un apgrūtināt auditu"
+      },
+      "priority": {
+        "value": "Medium",
+        "comment": "Vidēja ietekme un varbūtība"
+      },
+      "mitigation": "Pievienot preview funkcionalitāti pirms dokumentu ģenerēšanas"
+    },
+    {
+      "id": "NR-05",
+      "description": "Resursu trūkums testēšanai var novest pie nepilnīgi pārbaudīta risinājuma",
+      "cause": "SCRUM sprintā ierobežots laiks un QA resursi",
+      "probability": {
+        "value": "Medium",
+        "comment": "Tipiska situācija sprintos ar stingriem termiņiem"
+      },
+      "impact": {
+        "value": "High",
+        "comment": "Nepietiekami testēts risinājums var izraisīt bugus produkcijā"
+      },
+      "priority": {
+        "value": "High",
+        "comment": "Augsta ietekme uz produkta kvalitāti"
+      },
+      "mitigation": "Prioritizēt kritiskos testus sprintā un ieviest automatizētos testus CI/CD pipeline"
+    }
+  ],
+  "updated_risks": [
+    {
+      "id": "RR-DATA-QUALITY",
+      "status": "decreased",
+      "reason": "Uzdevuma mērķis “DatiBezBug” tieši fokusējas uz datu kvalitātes uzlabošanu"
+    },
+    {
+      "id": "RR-EXCEL-INPUT",
+      "status": "unchanged",
+      "reason": "Excel kā ievades mehānisms joprojām saglabā manuālo kļūdu risku"
+    },
+    {
+      "id": "RR-DATA-INTEGRITY",
+      "status": "decreased",
+      "reason": "Ja uzdevums tiek izpildīts korekti, datu integritāte uzlabojas, bet risks pilnībā nepazūd"
+    }
+  ],
+  "summary": {
+    "overall_risk_level": "Medium",
+    "key_concerns": [
+      "Nepilnīga validācija pirms datu ielādes",
+      "Cilvēkfaktors Excel datu ievadē",
+      "Testēšanas nepietiekamība sprinta laikā",
+      "Edge-case scenāriju neaptveršana"
+    ],
+    "recommendations": [
+      "Ieviest stingru validāciju pirms datu apstrādes",
+      "Definēt Definition of Done ar konkrētiem testu scenārijiem",
+      "Izmantot automatizētos testus kritiskajām funkcijām",
+      "Pievienot preview funkcionalitāti dokumentu ģenerēšanai",
+      "Samazināt manuālo Excel datu ievadi ar validācijas mehānismiem"
+    ]
+  }
+}

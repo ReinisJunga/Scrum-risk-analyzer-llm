@@ -1,0 +1,94 @@
+{
+  "new_risks": [
+    {
+      "id": "NEW-01",
+      "description": "Sistēmas kļūda (Null Reference), ja aprēķins tiek veikts pamatlīdzeklim bez 'Ekspluatācijā no' datuma.",
+      "cause": "Kontekstā norādīts, ka pamatlīdzekļiem ar statusu 'Saņemts' var nebūt norādīts 'Ekspluatācijā no' datums. Jaunā formula (norma spēkā no + norma) var izraisīt kļūdu, ja bāzes datums ir tukšs.",
+      "probability": {
+        "value": "High",
+        "comment": "Ļoti augsta, jo sistēma pieļauj tukšu datumu 'Saņemts' statusā, un kodā bez speciālas pārbaudes matemātiskas darbības ar null vērtību izraisīs kļūdu."
+      },
+      "impact": {
+        "value": "Medium",
+        "comment": "Lietotājs nevarēs saglabāt iegādes dokumentu vai PL kartīti. Ietekmē pamatprocesu, bet ir viegli pamanāms testēšanas fāzē."
+      },
+      "priority": {
+        "value": "High",
+        "comment": "Jānovērš pirms koda apvienošanas (merge), jo bloķē pamatfunkcionalitāti."
+      },
+      "mitigation": "Iestrādāt kodā pārbaudi (null-check): ja 'norma spēkā no' ir tukšs, aprēķins netiek veikts un lauks 'Ekspluatācijā līdz' paliek tukšs vai saglabā manuāli ievadīto vērtību."
+    },
+    {
+      "id": "NEW-02",
+      "description": "Nolietojuma automātiskā darba (Darbu plānotājs) neprecīzi aprēķini datuma nobīdes dēļ.",
+      "cause": "Noņemot '- 1 diena' no formulas, pamatlīdzekļa ekspluatācijas termiņš pagarinās par vienu dienu. Tas var ietekmēt 'PL nolietojuma izveides automātiskais darbs' aprēķinus, ja tie piesaistīti konkrētam mēneša beigu datumam.",
+      "probability": {
+        "value": "Medium",
+        "comment": "Atkarīgs no tā, kā automātiskais darbs interpretē pēdējo ekspluatācijas dienu (vai rēķina pilnu mēnesi)."
+      },
+      "impact": {
+        "value": "High",
+        "comment": "Finanšu dati un nolietojuma summas var tikt aprēķinātas nepareizi, kas tieši ietekmē grāmatvedības atskaites un nodokļus."
+      },
+      "priority": {
+        "value": "High",
+        "comment": "Finanšu datu precizitāte ir kritiska."
+      },
+      "mitigation": "Pievienot SCRUM uzdevumam pieņemšanas kritēriju (Acceptance Criteria): Pārbaudīt automātiskā nolietojuma darba rezultātus ar jauno datuma loģiku un pārliecināties, ka nolietojuma summas par pēdējo mēnesi ir korektas."
+    },
+    {
+      "id": "NEW-03",
+      "description": "Vēsturisko dokumentu netīša pārrēķināšana, tos atverot un saglabājot.",
+      "cause": "Jaunā aprēķina loģika var tikt automātiski pielietota vecām, jau izpildītām PL kartītēm vai dokumentiem, ja lietotājs tos atver labošanai (piemēram, lai pievienotu piezīmi), tādējādi izmainot vēsturiskos datus.",
+      "probability": {
+        "value": "High",
+        "comment": "Sistēmās bieži trūkst versiju kontroles aprēķinu formulām. Saglabājot kartīti, trigers var pārrakstīt veco datumu."
+      },
+      "impact": {
+        "value": "High",
+        "comment": "Vēsturisko datu un jau grāmatotu periodu integritātes zudums."
+      },
+      "priority": {
+        "value": "High",
+        "comment": "Kritisks risks datu drošībai."
+      },
+      "mitigation": "Iestrādāt nosacījumu, ka jaunā loģika tiek piemērota tikai jauniem dokumentiem vai dokumentiem ar statusu 'Sagatave'. Izpildītiem un grāmatotiem dokumentiem laukam jābūt bloķētam pret automātisku pārrēķinu."
+    }
+  ],
+  "updated_risks": [
+    {
+      "id": "R-07",
+      "status": "increased",
+      "reason": "Uzdevuma aprakstā nav iekļauta nekāda informācija par to, kā rīkoties ar vēsturiskajiem datiem (esošajām PL kartītēm). Tā kā uzdevums tiek izstrādāts bez šīs politikas, risks sabojāt vēsturiskos datus ir ievērojami pieaudzis."
+    },
+    {
+      "id": "R-08",
+      "status": "decreased",
+      "reason": "Uzdevuma aprakstā ir skaidri definēti biznesa loģikas piemēri nestandarta datumiem (piemēram, 31.03 + 1 mēnesis = 30.04). Tas noņem neskaidrību izstrādātājiem un dod precīzus testpiemērus QA komandai."
+    },
+    {
+      "id": "R-01",
+      "status": "increased",
+      "reason": "Tā kā šis uzdevums tieši ievieš izmaiņas datuma aprēķina kodolā, kļūdas iespējamība izstrādes un testēšanas fāzē ir visaugstākā tieši šī sprinta laikā."
+    },
+    {
+      "id": "R-06",
+      "status": "decreased",
+      "reason": "Uzdevuma aprakstā ir tieši norādīta prasība 'Jāsaglabā iespējas datumu ievadīt manuāli vai atstāt tukšu', kas padara šo risku par obligātu pieņemšanas kritēriju (Acceptance Criteria), tādējādi mazinot iespēju to aizmirst."
+    }
+  ],
+  "summary": {
+    "overall_risk_level": "High",
+    "key_concerns": [
+      "Vēsturisko datu integritāte: nav definēts, vai un kā izmaiņas ietekmēs jau eksistējošas PL kartītes un grāmatotos dokumentus.",
+      "Null vērtību apstrāde: sistēma pieļauj PL kartītes bez ekspluatācijas sākuma datuma, kas var izraisīt sistēmas kļūdas jaunajā aprēķinā.",
+      "Ietekme uz saistītajiem procesiem: datuma nobīde par 1 dienu var ietekmēt automātiskos nolietojuma aprēķina darbus un finanšu atskaites."
+    ],
+    "recommendations": [
+      "Pirms izstrādes uzsākšanas (Refinement laikā) vienoties ar Produkta īpašnieku par vēsturisko datu apstrādes politiku.",
+      "Papildināt uzdevuma pieņemšanas kritērijus (Acceptance Criteria) ar 'Null' datuma testpiemēru.",
+      "Iekļaut testēšanas plānā automātiskā nolietojuma darba (Darbu plānotājs) palaišanu ar jaunajiem datumiem, lai pārbaudītu finanšu summu korektumu.",
+      "Pārliecināties, ka XLS importa funkcionalitāte izmanto to pašu centralizēto datuma aprēķina metodi, nevis dublētu koda bloku."
+    ]
+  }
+}

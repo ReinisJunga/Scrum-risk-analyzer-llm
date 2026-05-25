@@ -1,0 +1,131 @@
+{
+  "new_risks": [
+    {
+      "id": "R-11",
+      "description": "Datuma normalizācijas (end-of-month) loģika tiek nekonsekventi realizēta dažādos dokumentu tipos",
+      "cause": "Dažādas implementācijas vietas (Iegāde, Nodošana ekspluatācijā, ĀB, Rekonstrukcija) var izmantot atšķirīgu datuma pārrēķina loģiku",
+      "probability": {
+        "value": "Medium",
+        "comment": "Vairāki dokumentu tipi un īpaši edge-case piemēri palielina nekonsekvences risku"
+      },
+      "impact": {
+        "value": "High",
+        "comment": "Nekonsekventi datumi var radīt kļūdas nolietojuma aprēķinos un lietotāju neuzticību sistēmai"
+      },
+      "priority": {
+        "value": "High",
+        "comment": "Tieši ietekmē biznesa loģikas pareizību vairākos procesos"
+      },
+      "mitigation": "Centralizēt datuma aprēķina funkciju un izmantot to visos dokumentu tipos; pievienot vienotus vienību testus visiem scenārijiem"
+    },
+    {
+      "id": "R-12",
+      "description": "Ārpusbilances (PL ĀB) dokumentu specifiskā loģika netiek pilnībā pielāgota jaunajai aprēķinu pieejai",
+      "cause": "ĀB dokumentiem ir divas kategorijas un potenciāli atšķirīga apstrāde",
+      "probability": {
+        "value": "Medium",
+        "comment": "Stāstā norādīta nepieciešamība pārbaudīt abas kategorijas, kas norāda uz sarežģītību"
+      },
+      "impact": {
+        "value": "Medium",
+        "comment": "Kļūdas skars specifisku lietošanas gadījumu, bet var radīt datu neatbilstību"
+      },
+      "priority": {
+        "value": "Medium",
+        "comment": "Ietekme ierobežotāka, bet joprojām nozīmīga"
+      },
+      "mitigation": "Izveidot atsevišķus testus katrai ĀB kategorijai un validēt rezultātus ar biznesa lietotājiem"
+    },
+    {
+      "id": "R-13",
+      "description": "Automātiskais aprēķins konfliktē ar manuālu ievadi (tukšs vs. pārrakstīts)",
+      "cause": "Jaunā loģika var nepareizi interpretēt tukšu lauku vai pārrakstīt lietotāja ievadīto vērtību",
+      "probability": {
+        "value": "Medium",
+        "comment": "Stāstā tieši norādīta prasība saglabāt manuālu ievadi"
+      },
+      "impact": {
+        "value": "High",
+        "comment": "Var izraisīt datu zudumu vai nekorektu biznesa informāciju"
+      },
+      "priority": {
+        "value": "High",
+        "comment": "Tieša ietekme uz lietotāja darbībām un datu integritāti"
+      },
+      "mitigation": "Ieviest skaidru nosacījumu: aprēķins notiek tikai, ja lauks tukšs (vai atbilstoši parametram); pievienot testus manuālai ievadei"
+    },
+    {
+      "id": "R-14",
+      "description": "Atkarība no Excel importa realizācijas var radīt neatbilstību ar UI aprēķinu",
+      "cause": "Excel imports var izmantot citu loģiku vai apejot validācijas slāni",
+      "probability": {
+        "value": "Medium",
+        "comment": "Imports bieži ir atsevišķi implementēts un var neizmantot kopīgu funkciju"
+      },
+      "impact": {
+        "value": "Medium",
+        "comment": "Neatbilstība starp importētiem un manuāli ievadītiem datiem"
+      },
+      "priority": {
+        "value": "Medium",
+        "comment": "Ietekme ierobežota, bet var radīt datu nekonsekvenci"
+      },
+      "mitigation": "Nodrošināt, ka Excel imports izmanto to pašu biznesa loģikas metodi; pievienot integrācijas testus"
+    },
+    {
+      "id": "R-15",
+      "description": "Nepietiekama testēšana dažādām nolietojuma normu vienībām (gadi, mēneši)",
+      "cause": "Aprēķins atkarīgs no normas vienības, bet piemēri fokusējas uz mēnešiem un gadiem atsevišķi",
+      "probability": {
+        "value": "Low",
+        "comment": "Normas vienības ir ierobežotas, bet var būt kombinācijas"
+      },
+      "impact": {
+        "value": "Medium",
+        "comment": "Nepareizi datumi var ietekmēt konkrētus pamatlīdzekļus"
+      },
+      "priority": {
+        "value": "Low",
+        "comment": "Mazāka varbūtība, bet jāņem vērā testēšanā"
+      },
+      "mitigation": "Testēt visas normas vienību kombinācijas (mēneši, gadi) ar dažādiem datumiem"
+    }
+  ],
+  "updated_risks": [
+    {
+      "id": "R-01",
+      "status": "increased",
+      "reason": "Jaunā prasība precizē datuma pārrēķinu bez -1 dienas, palielinot implementācijas kļūdu iespēju"
+    },
+    {
+      "id": "R-02",
+      "status": "increased",
+      "reason": "Rekonstrukcijas loģika joprojām atšķiras un kļūst relatīvi sarežģītāka salīdzinājumā ar pārējiem gadījumiem"
+    },
+    {
+      "id": "R-04",
+      "status": "increased",
+      "reason": "Explicit prasība pārbaudīt XLS importu norāda uz augstāku neatbilstības risku"
+    },
+    {
+      "id": "R-06",
+      "status": "increased",
+      "reason": "Saglabāta manuālās ievades prasība kopā ar jaunu automātiku palielina konfliktu risku"
+    }
+  ],
+  "summary": {
+    "overall_risk_level": "High",
+    "key_concerns": [
+      "Datuma aprēķina loģikas maiņa visos dokumentu tipos",
+      "Rekonstrukcijas specifiskā un sarežģītā loģika",
+      "Manuālās ievades un automātiskā aprēķina konflikts",
+      "Nekonsekvence starp UI un XLS importu"
+    ],
+    "recommendations": [
+      "Izveidot vienotu datuma aprēķina servisu visiem dokumentu tipiem",
+      "Definēt detalizētus testu scenārijus visām robežvērtībām un dokumentu veidiem",
+      "Iekļaut automatizētos testus Excel importam un rekonstrukcijai",
+      "Skaidri definēt prioritāti starp manuālu ievadi un automātisko aprēķinu"
+    ]
+  }
+}

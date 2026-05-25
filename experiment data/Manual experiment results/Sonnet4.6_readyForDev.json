@@ -1,0 +1,145 @@
+
+{
+  "new_risks": [
+    {
+      "id": "R-NEW-01",
+      "description": "Nolietojuma aprēķins ar lineārā no atlikušās vērtības metodi sniegs nepareizus rezultātus pēc 'Ekspluatācijā līdz' datuma loģikas maiņas",
+      "cause": "Loģikas maiņa noņem '–1 dienu' no aprēķina. Lauks 'Ekspluatācijā līdz' ir tieša bāze atlikušo mēnešu aprēķinam nolietojuma dokumentos. Mainot datumu pat par 1 dienu, mainās atlikušo mēnešu skaits, kas ietekmē nolietojuma summu.",
+      "probability": {
+        "value": "High",
+        "comment": "Loģikas maiņa ir stāsta kodols un tieši ietekmē atlikušo mēnešu aprēķinu. Bez eksplicīta regresijas testa nolietojuma dokumentam kļūda ir ticama — reģistrā R-03 jau fiksēta līdzīga kļūda versijā 650.0 (#33739)."
+      },
+      "impact": {
+        "value": "High",
+        "comment": "Nepareizs nolietojuma aprēķins ietekmē finanšu pārskatus, grāmatojumus un nodokļu aprēķinus visiem aktīvajiem PL, kas izmanto lineārā no atlikušās vērtības metodi. Kļūda var skart visu aktīvo PL portfeli jau pirmajā nolietojuma aprēķinā pēc 650.1 instalēšanas."
+      },
+      "priority": {
+        "value": "High",
+        "comment": "Augsta varbūtība kombinācijā ar augstu finanšu ietekmi un tiešu saistību ar stāsta kodolu — 'Ekspluatācijā līdz' izmaiņa nav izolēta, tā ir nolietojuma aprēķina bāze."
+      },
+      "mitigation": "Pirms merge izveidot regresijas testpiemērus nolietojuma dokumentam ar lineārā no atlikušās vērtības metodi, izmantojot vismaz 3 robeždatumus (mēneša beigas, gada beigas, 28.02.). Pārbaudīt, ka atlikušo mēnešu skaits pēc datuma loģikas maiņas atbilst prasībām un ir dokumentēts."
+    },
+    {
+      "id": "R-NEW-02",
+      "description": "Nemateriālo ieguldījumu (NI) kartītes 'Ekspluatācijā līdz' lauks aprēķināts pēc vecās loģikas, jo NI koda ceļš nav atjaunināts",
+      "cause": "Stāsts skaidri iekļauj NI kartītes kā ietekmētas. NI tiek uzskaitīts ar atsevišķu dokumentu tipu ('Nemateriālais ieguldījums') un var izmantot atsevišķu koda ceļu, kas netiek atjaunināts kopā ar PL loģiku.",
+      "probability": {
+        "value": "Medium",
+        "comment": "NI kartītes ir minētas stāstā, taču testēšanas plānā (R-10) tās nav garantēti iekļautas. Izstrādātājs var fokusēties uz PL kartītēm, aizmirstot NI atsevišķo dokumentu tipu."
+      },
+      "impact": {
+        "value": "High",
+        "comment": "Nemateriālie ieguldījumi (programmatūra, licences, goodwill) ir finanšu pārskatu būtisks elements. Nepareizs 'Ekspluatācijā līdz' datums NI kategorijā rada nekorektu nolietojuma periodu un ietekmē NI nolietojuma aprēķinu ar visām metodēm."
+      },
+      "priority": {
+        "value": "Medium",
+        "comment": "Vidēja varbūtība (atkarīga no implementācijas kvalitātes) ar augstu ietekmi. Prioritāte zemāka par R-NEW-01, jo NI ir atsevišķs modulis un kļūda var tikt pamanīta ātrāk testēšanā."
+      },
+      "mitigation": "Code review ietvaros pārbaudīt, ka vienotā aprēķina funkcija tiek izmantota gan PL, gan NI dokumentos. Sprint review akceptēšanas kritērijos eksplicīti iekļaut NI kartīšu testēšanu kā obligātu nosacījumu."
+    },
+    {
+      "id": "R-NEW-03",
+      "description": "PL ĀB dokumenta divu apakšveidu ('ĀB rekonstrukcija' un 'PL ĀB iekļaušana ekspluatācijā') aprēķina loģika implementēta neviendabīgi",
+      "cause": "Stāsta 5. punkts norāda, ka 'PL ĀB iekļaušana ekspluatācijā' satur divas kategorijas dokumenta info blokā. Rekonstrukcijai ir sarežģītāka loģika (+ atlikušo mēnešu izmaiņa bez '–1 dienas'), bet parastai iekļaušanai — vienkāršāka. Risks, ka viens apakšveids saņem nepareizu loģiku.",
+      "probability": {
+        "value": "Medium",
+        "comment": "Stāsts skaidri uzsver divu kategoriju esamību, kas norāda uz atsevišķiem koda ceļiem. Ja izstrādātājs neidentificē atšķirību, viens apakšveids var saņemt nepareizu aprēķinu."
+      },
+      "impact": {
+        "value": "High",
+        "comment": "Ārpusbilances PL uzskaite tiek izmantota nomāto aktīvu uzskaitei. Nepareizs 'Ekspluatācijā līdz' datums ietekmē nomāto aktīvu nolietojuma periodu un ĀB atskaites."
+      },
+      "priority": {
+        "value": "Medium",
+        "comment": "Vidēja varbūtība ar augstu ietekmi. Stāsta 5. punkts ir eksplicīts signāls par divu kategoriju esamību — risks ir identificējams un novēršams ar mērķtiecīgu testēšanu."
+      },
+      "mitigation": "Definēt atsevišķus testpiemērus katram ĀB apakšveidam. Code review: pārbaudīt, vai 'ĀB rekonstrukcijas' apakšveids izmanto sarežģīto loģiku (+ atlikušo mēnešu izmaiņa) atbilstoši parastās rekonstrukcijas loģikai."
+    },
+    {
+      "id": "R-NEW-04",
+      "description": "Datuma normalizācija neeksistējošiem datumiem (piem., 31.04., 29.02. ne-bisestgadā) nav specifikācijā definēta — implementācija var atšķirties no paredzētās uzvedības",
+      "cause": "Stāsts min piemēru '31.03 + 1 mēnesis = 30.04', bet nenorāda, kādu datuma normalizācijas metodi izmantot (end-of-month, clamp, exception). Izstrādātājs var izvēlēties metodi pēc saviem ieskatiem, kas var neatbilst biznesa prasībām.",
+      "probability": {
+        "value": "Medium",
+        "comment": "Stāsts satur vienu piemēru ar neeksistējošu datumu, bet nepaskaidro vispārīgo metodi. Citi robeždatumi (29.02. ne-bisestgadā, 31.11.) nav minēti, un to apstrāde ir neskaidra."
+      },
+      "impact": {
+        "value": "Medium",
+        "comment": "Nepareiza datuma normalizācija var bloķēt dokumenta izpildi (runtime kļūda) vai sniegt nekorektu 'Ekspluatācijā līdz' datumu. Ietekme attiecas uz PL ar iegādes datumu mēneša beigās — biežs gadījums praksē."
+      },
+      "priority": {
+        "value": "Medium",
+        "comment": "Vidēja varbūtība un vidēja ietekme. Risks novēršams ar vienu papildu prasību specifikācijā pirms izstrādes sākuma."
+      },
+      "mitigation": "Produkta īpašnieks pirms merge precizē story: kādu datuma normalizācijas metodi izmantot neeksistējošiem datumiem (ieteicams: 'ņem mēneša pēdējo dienu'). Programmētājs dokumentē izvēlēto metodi koda komentāros un testpiemēros."
+    }
+  ],
+  "updated_risks": [
+    {
+      "id": "R-01",
+      "status": "increased",
+      "reason": "Uzdevums tieši ierosina '–1 dienas' noņemšanu no aprēķina formulām visiem 5 dokumentu pamatveidiem. Implementācijas kļūdas risks palielinās, jo maiņa šķiet triviāla, bet skar vairākus koda ceļus vienlaicīgi (NodEksp, PLIE, PLRE, XLS imports, PL ĀB)."
+    },
+    {
+      "id": "R-02",
+      "status": "increased",
+      "reason": "Stāsts apstiprina rekonstrukcijas atsevišķo loģiku: norma spēkā no + norma + atlikušo mēnešu izmaiņa (bez '–1 dienas'). Risks palielinās, jo atlikušo mēnešu korekcijas mehānisms kombinācijā ar '–1 dienas' noņemšanu ir sarežģīts — kļūda kādā no komponentiem ir ticama."
+    },
+    {
+      "id": "R-03",
+      "status": "increased",
+      "reason": "Loģikas maiņa tieši maina lauku 'Ekspluatācijā līdz', kas ir atlikušo mēnešu aprēķina bāze nolietojuma dokumentos. Risks no 'potenciāla' kļūst par 'tiešu' — katra nolietojuma dokumenta izpilde pēc 650.1 instalācijas ir potenciāli ietekmēta, it īpaši ņemot vērā jau zināmo kļūdu versijā 650.0."
+    },
+    {
+      "id": "R-04",
+      "status": "unchanged",
+      "reason": "Uzdevums nemaina XLS importa mehānismu tieši. Risks paliek aktuāls testēšanas posmā atbilstoši stāsta 4. punktam, taču tā pakāpe nav mainījusies."
+    },
+    {
+      "id": "R-05",
+      "status": "unchanged",
+      "reason": "Vides parametrs 'Eksp. datuma aizpilde PL iegādē' attiecas uz lauku 'Ekspluatācijā no', nevis 'Ekspluatācijā līdz'. Uzdevums šo parametru nemaina tieši. Risks paliek vidējs — netieša ietekme iespējama, bet nav paaugstināta."
+    },
+    {
+      "id": "R-06",
+      "status": "unchanged",
+      "reason": "Stāsts saglabā prasību 'jāsaglabā iespēja ievadīt manuāli vai atstāt tukšu'. Uzdevums šo prasību nerisina — tā joprojām ir testēšanas uzdevums. Risks nav nedz paaugstinājies, nedz atrisināts."
+    },
+    {
+      "id": "R-07",
+      "status": "increased",
+      "reason": "'–1 dienas' noņemšana var radīt 1 dienas starpību salīdzinājumā ar jau aprēķinātiem 'Ekspluatācijā līdz' datumiem esošajiem PL. Stāsts nespecificē, vai upgrade pārrēķina esošos datumus — tas ir tieša nepilnība prasībās, kas padara šo risku aktuālāku."
+    },
+    {
+      "id": "R-08",
+      "status": "increased",
+      "reason": "Stāsts satur konkrētu piemēru ar neeksistējošu datumu (31.04. → 30.04.), apstiprinot, ka robeždatumu apstrāde ir stāsta prasībās. Taču 29.02. ne-bisestgadā un gada pārejas gadījumi nav specifikācijā — risks, ka tie netiek testēti, ir lielāks nekā iepriekš."
+    },
+    {
+      "id": "R-09",
+      "status": "unchanged",
+      "reason": "Stāsts apstiprina divu ĀB kategoriju esamību (5. punkts), taču testēšanas plāns vēl nav izstrādāts. Risks paliek vidējs bez izmaiņām."
+    },
+    {
+      "id": "R-10",
+      "status": "unchanged",
+      "reason": "Stāsts apstiprina, ka NI kartītes ir ietekmētas, taču testēšanas plānā tās nav eksplicīti iekļautas kā obligāts akceptēšanas kritērijs. Risks saglabājas kā vidējs."
+    }
+  ],
+  "summary": {
+    "overall_risk_level": "High",
+    "key_concerns": [
+      "Loģikas maiņa ('–1 dienas' noņemšana) tieši ietekmē nolietojuma aprēķinu ar lineārā no atlikušās vērtības metodi — kļūda var ietekmēt finanšu pārskatus no 650.1 instalēšanas brīža.",
+      "Uzdevums skar 5 dokumentu pamatveidu tipus + 2 kartīšu tipus (PL, NI) + 2 ĀB apakšveidus — kopā 8+ testēšanas ceļi, no kuriem daži nav esošajā testēšanas plānā.",
+      "Datuma normalizācija neeksistējošiem datumiem (31.04., 29.02.) nav specifikācijā definēta — implementācija var atšķirties no paredzētās uzvedības.",
+      "Upgrade politika vēsturiskajiem PL datumiem nav definēta — pastāv risks, ka esošie PL pēc versijas maiņas iegūs nekonsekventes 'Ekspluatācijā līdz' vērtības."
+    ],
+    "recommendations": [
+      "Produkta īpašnieks pirms merge precizē story: (a) datuma normalizācijas metode neeksistējošiem datumiem, (b) vai upgrade pārrēķina esošos PL datumus.",
+      "Programmētājs 2 izveido vienotu aprēķina funkciju visiem dokumentu veidiem (PL, NI, ĀB) — nevis atkārto loģiku katrā dokumenta tipā atsevišķi.",
+      "Testētājs 1 izveido testēšanas matricu: katrs dokumenta veids × katrs kartītes tips × robeždatums (31.01., 28.02. garozg., 29.02. biser., 31.12.).",
+      "Sprint review akceptēšanas kritērijos iekļaut NI un ĀB kartīšu pārbaudi — ne tikai PL kartītes.",
+      "Pirms merge definēt regresijas testa gadījumu nolietojuma dokumentam ar lineārā no atlikušās vērtības metodi pēc 'Ekspluatācijā līdz' izmaiņas."
+    ]
+  }
+}

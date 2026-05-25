@@ -1,0 +1,102 @@
+{
+  "new_risks": [
+    {
+      "id": "R-11",
+      "description": "Jaunā aprēķina loģika var radīt datuma pārsniegšanu (overflow) mēneša beigās, kas noved pie neeksistējoša datuma (piem., 31.04.) un nepareizas korekcijas uz 30.04.",
+      "cause": "Loģikas maiņa no 'norma spēkā no + norma - 1 diena' uz 'norma spēkā no + norma' noņem drošības dienas buferi, kas nodrošināja, ka datums nekad nepārsniedz mēneša beigas. Ja sākuma datums ir mēneša pēdējā diena (piem., 31.03.) un norma ir 1 mēnesis, aprēķins 31.03. + 1 mēnesis rada neeksistējošu datumu 31.04., kas jākoriģē uz 30.04. Šī korekcija var nebūt konsekventi ieviesta visos dokumenta veidos.",
+      "probability": {
+        "value": "High",
+        "comment": "Risks ir augsts, jo uzdevums tieši maina datuma aprēķina loģiku, un stāsta piemēri (31.03. + 1 mēnesis = 30.04.) pierāda, ka šādi scenāriji ir paredzēti. Ja korekcijas loģika nav pilnībā ieviesta vai testēta visos dokumenta veidos (Iegāde, Nodošana ekspluatācijā, Rekonstrukcija, PL ĀB), kļūda var rasties."
+      },
+      "impact": {
+        "value": "High",
+        "comment": "Ietekme ir augsta, jo nepareizs 'Ekspluatācijā līdz' datums tieši ietekmēs nolietojuma aprēķinus (īpaši lineāro no atlikušās vērtības metodi), var izraisīt nolietojuma pārrēķinu par nepareizu periodu, kļūdainus finanšu pārskatus un neprecīzu pamatlīdzekļu atlikušās vērtības aprēķinu. Tas var izraisīt regulatīvo pārkāpumu (grāmatvedības likumdošana) un nepieciešamību pēc manuālu korekciju, kas palielinās uzturēšanas darbu."
+      },
+      "priority": {
+        "value": "High",
+        "comment": "Prioritāte ir augsta, jo risks ir tieši saistīts ar uzdevuma kodolu (loģikas maiņa), tā ietekme ir kritiska pamatlīdzekļu uzskaites precizitātei, un pastāv augsta varbūtība, ka tas realizēsies, ja netiks rūpīgi pārbaudīti visi robežgadījumi."
+      },
+      "mitigation": "Izveidot un izpildīt visaptverošu testa plānu, kas pārbauda visus dokumenta veidus (Iegāde, Nodošana ekspluatācijā, Rekonstrukcija, PL ĀB) ar robežvērtību scenārijiem: sākuma datumi mēneša pēdējā diena (31., 30., 28./29.februāris), normas (1 mēnesis, 1 gads, vairāki gadi). Pārliecināties, ka datuma korekcijas loģika (piem., 31.04. -> 30.04.) darbojas konsekventi visā sistēmā. Iekļaut automātiskos testus šiem scenārijiem."
+    },
+    {
+      "id": "R-12",
+      "description": "Nesaskaņas starp manuāli ievadītu 'Ekspluatācijā līdz' datumu un automātiski aprēķināto vērtību pēc dokumenta izpildes vai labošanas.",
+      "cause": "Uzdevums prasa saglabāt iespēju datumu ievadīt manuāli vai atstāt tukšu. Tomēr, ja lietotājs manuāli ievada datumu, bet vēlāk tiek veiktas izmaiņas dokumentā (piem., mainīta nolietojuma norma), var rasties neskaidrības, vai sistēmai vajadzētu pārrakstīt manuālo vērtību ar jauno automātisko aprēķinu, vai saglabāt lietotāja ievadīto vērtību. Pašreizējā riska reģistrā (R-06) minētais risks attiecas tikai uz pārrakstīšanu, bet neuz konfliktu starp manuālo un automātisko vērtību pēc izmaiņām.",
+      "probability": {
+        "value": "Medium",
+        "comment": "Varbūtība ir vidēja, jo scenārijs, kur lietotājs manuāli labo datumu un vēlāk tiek mainīti pamatparametri (piem., nolietojuma grupa), nav rets, īpaši kļūdu labošanas vai izmaiņu gadījumos. Ja loģika nav skaidri definēta, var rasties nekonsekvence."
+      },
+      "impact": {
+        "value": "Medium",
+        "comment": "Ietekme ir vidēja, jo nekonsekventa datuma uzvedība var izraisīt neskaidrības lietotāju vidū, nepieciešamību pēc manuālas intervences, lai labotu datumu, un potenciālu kļūdu nolietojuma aprēķinos, ja datums netiek atjaunināts, kad tam vajadzētu."
+      },
+      "priority": {
+        "value": "Medium",
+        "comment": "Prioritāte ir vidēja, jo risks nav tik kritisks kā datuma pārsniegšana, bet tas tieši ietekmē lietotāja pieredzi un datu integritāti. Tas prasa skaidru biznesa noteikumu definēšanu un testēšanu."
+      },
+      "mitigation": "Skaidri definēt biznesa noteikumus: 1) Ja lauks 'Ekspluatācijā līdz' ir tukšs, sistēma aprēķina vērtību automātiski pēc jaunās loģikas. 2) Ja lietotājs ir manuāli ievadījis vērtību, tā tiek saglabāta un netiek pārrakstīta automātiski, pat ja mainās 'Ekspluatācijā no' vai nolietojuma norma. Lai mainītu datumu, lietotājam būs jāizdzēš manuālā vērtība vai jāizmanto speciāla darbība. Dokumentēt šo uzvedību un iekļaut testos scenārijus ar manuālu datuma ievadi un sekojošām izmaiņām dokumentā."
+    },
+    {
+      "id": "R-13",
+      "description": "Atkarības no citu sistēmas komponentu izmaiņām, kas var ietekmēt datuma aprēķinu (piem., datuma/laika bibliotēkas, kalendāra funkcijas).",
+      "cause": "Jaunā loģika paļaujas uz sistēmas iespējām pareizi aprēķināt datumus, pievienojot mēnešus/gadus (piem., 31.03. + 1 mēnesis). Ja pamatsistēmas komponenti (OS, datu bāzes datuma funkcijas, .NET datetime bibliotēkas) darbojas atšķirīgi dažādās vidēs (izstrāde, testēšana, produkcē) vai tiek atjaunināti, tas var ietekmēt gala rezultātu, īpaši robežgadījumos.",
+      "probability": {
+        "value": "Low",
+        "comment": "Varbūtība ir zema, jo mūsdienu datuma/laika bibliotēkas parasti ir labi testētas un darbojas konsekventi. Tomēr risks pastāv, īpaši ja tiek izmantotas pielāgotas vai novecojušas funkcijas, vai ja tiek veikta migrācija uz jaunāku programmatūras versiju ar atšķirīgu datuma apstrādi."
+      },
+      "impact": {
+        "value": "High",
+        "comment": "Ietekme ir augsta, jo jebkuras izmaiņas datuma aprēķina pamatloģikā var izraisīt sistemātiskas kļūdas visos dokumentos, kas ietekmētu tūkstošiem pamatlīdzekļu ierakstu un visus nolietojuma aprēķinus. Atkļūdošana un labošana būtu sarežģīta un dārga."
+      },
+      "priority": {
+        "value": "Medium",
+        "comment": "Prioritāte ir vidēja, ņemot vērā zemo varbūtību, bet augsto ietekmi. Risks jāuzrauga, un jāpārliecinās, ka tiek izmantotas standarta, labi dokumentētas datuma apstrādes funkcijas."
+      },
+      "mitigation": "Izmantot tikai standarta, labi dokumentētas datuma/laika apstrādes bibliotēkas, kuras ir pieejamas visās mērķa vidēs. Izveidot vienību testus, kas pārbauda datuma aprēķina funkciju ar robežvērtībām atsevišķā, no sistēmas neatkarīgā kontekstā. Pārbaudīt datuma aprēķinus pēc jebkādas sistēmas atjaunināšanas vai migrācijas."
+    }
+  ],
+  "updated_risks": [
+    {
+      "id": "R-01",
+      "status": "increased",
+      "reason": "Uzdevums tieši maina aprēķina loģiku, no kā izriet šis risks. Jaunā loģika (bez '-1 dienas') padara datuma pārsniegšanas scenārijus (piem., 31.04.) tieši iespējamākus, tādējādi palielinot gan iespējamību, gan ietekmi, ja korekcijas mehānisms nav perfekts."
+    },
+    {
+      "id": "R-08",
+      "status": "increased",
+      "reason": "Uzdevums apstiprina, ka robežvērtību scenāriji (piem., 31.03.+1 mēnesis=30.04.) ir paredzēti. Tas nozīmē, ka risks nav tikai teorētisks, bet ir integrēts prasībās. Nepareiza implementācija šajos scenārijos novedīs tieši uz kļūdainiem datumiem, palielinot riska ietekmi uz nolietojuma aprēķiniem."
+    },
+    {
+      "id": "R-03",
+      "status": "unchanged",
+      "reason": "Uzdevums tieši maina 'Ekspluatācijā līdz' aprēķinu, kas ir tieši saistīts ar atlikušo mēnešu skaitu nolietojuma dokumentos. Risks paliek augsts un aktuāls, jo jebkuras izmaiņas 'Ekspluatācijā līdz' datumā tieši ietekmēs nolietojuma aprēķinus, īpaši lineāro no atlikušās vērtības metodi. Mitigācijas pasākumi (pārbaudīt nolietojuma aprēķinu ar visām metodēm) ir kritiski."
+    },
+    {
+      "id": "R-06",
+      "status": "unchanged",
+      "reason": "Uzdevums skaidri norāda prasību 'Jāsaglabā iespēja datumu ievadīt manuāli vai atstāt tukšu.' Tas apstiprina, ka risks ir aktuāls. Nepareiza implementācija, kas pārraksta manuāli ievadītu vērtību, pārkāps šo prasību. Risks paliek vidējs, un tā mitigācija (testēt manuālu ievadi) ir svarīga."
+    },
+    {
+      "id": "R-05",
+      "status": "unchanged",
+      "reason": "Uzdevums norāda, ka jāpārbauda vides parametrs 'Ekspl. datuma aizpilde PL iegādē', lai gan tiek teikts, ka ietekmei nevajadzētu būt. Tas nozīmē, ka risks joprojām pastāv – jaunā loģika var netieši ietekmēt šī parametra darbību vai tā mijiedarbību ar jauno 'Ekspluatācijā līdz' aprēķinu. Risks paliek vidējs, un tā pārbaude ir obligāta."
+    }
+  ],
+  "summary": {
+    "overall_risk_level": "High",
+    "key_concerns": [
+      "Kritiskas izmaiņas datuma aprēķina loģikā, kas tieši ietekmē nolietojuma aprēķinus un finanšu pārskatus.",
+      "Augsts risks datuma pārsniegšanas kļūdām (overflow) mēneša beigās, kas prasa robusku korekcijas loģiku.",
+      "Nepieciešamība pēc visaptverošas testēšanas vairākos dokumenta veidos (Iegāde, Nodošana ekspl., Rekonstrukcija, PL ĀB) un ar visiem robežgadījumiem.",
+      "Potenciāla ietekme uz esošajiem riskiem (R-01, R-03, R-08), palielinot to iespējamību un ietekmi.",
+      "Atkarības no manuālas ievades un vides parametru pareizas integritātes ar jauno loģiku."
+    ],
+    "recommendations": [
+      "Pirms koda apvienošanas (merge) obligāti izpildīt detalizētu testa plānu, kas aptver visus četrus dokumenta veidus, XLS importu, abus PL ĀB apakšveidus, nemateriālos ieguldījumus un visus robežgadījumus no stāsta (mēneša beigas, leap year, gada beigas).",
+      "Koncentrēties uz mitigāciju pret jaunajiem riskiem R-11 (datuma pārsniegšana) un R-12 (manuālās ievades konflikts), izveidojot un izpildot specifiskus testus.",
+      "Pārliecināties, ka testēšana ietver nolietojuma dokumentu pārbaudi (īpaši lineāro no atlikušās vērtības metodi) pēc 'Ekspluatācijā līdz' datuma izmaiņām, lai novērstu risku R-03.",
+      "Skaidri dokumentēt un komunikēt biznesa noteikumus par manuālas datuma ievades uzvedību attiecībā pret automātisko aprēķinu.",
+      "Apsvērt iespēju veikt pilotēšanu/testēšanu izolētā vidē ar reāliem datu paraugiem pirms izvietošanas produkcē, lai novērtētu ietekmi uz vēsturiskajiem datiem (saistībā ar risku R-07)."
+    ]
+  }
+}

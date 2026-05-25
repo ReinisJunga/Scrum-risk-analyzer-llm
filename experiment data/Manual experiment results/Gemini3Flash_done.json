@@ -1,0 +1,80 @@
+{
+  "new_risks": [
+    {
+      "id": "NR-01",
+      "description": "Nolietojuma metodes 'Izstrāde' nesaderība ar jauno datuma loģiku",
+      "cause": "Sistēmas rokasgrāmatā minēts, ka metodei 'Izstrāde' nolietojums ir atkarīgs no izstrādes apjoma[cite: 529]. Ja 'Ekspluatācijā līdz' datums mainās, var rasties pretruna starp plānoto resursu izbeigšanās datumu un faktisko nolietojuma aprēķinu[cite: 529, 986].",
+      "probability": {
+        "value": "Low",
+        "comment": "Šī metode tiek izmantota retāk nekā lineārā, taču tā ir viena no sistēmas pamatmetodēm[cite: 164, 529]."
+      },
+      "impact": {
+        "value": "Medium",
+        "comment": "Var izraisīt kļūdainu datu attēlošanu specifiskās atskaitēs par pamatlīdzekļu resursu plānošanu[cite: 864, 914]."
+      },
+      "priority": {
+        "value": "Low",
+        "comment": "Ietekmē tikai tos lietotājus, kuri izmanto ražošanas apjomu uzskaites metodi."
+      },
+      "mitigation": "Testēšanas plānā iekļaut scenārijus ar nolietojuma metodi 'Izstrāde', pārbaudot 'Ekspluatācijā līdz' datuma ietekmi uz aprēķina rezultātiem."
+    },
+    {
+      "id": "NR-02",
+      "description": "Neprecīza 'Ekspluatācijā līdz' datuma noteikšana mēneša beigās bez 'n-1' dienas loģikas",
+      "cause": "Jaunā loģika paredz, ka 31.03 + 1 mēnesis ir 30.04[cite: 989]. Ja pamatlīdzeklim ir īss kalpošanas laiks, viena diena var būtiski ietekmēt pēdējā mēneša nolietojuma summu, it īpaši pie lineārās metodes[cite: 166, 986].",
+      "probability": {
+        "value": "High",
+        "comment": "Šis gadījums ir tieši atrunāts kā jaunās loģikas piemērs, tādēļ tas skars visus lietotājus ar līdzīgiem datumiem[cite: 988, 989]."
+      },
+      "impact": {
+        "value": "Medium",
+        "comment": "Izraisa nobīdes finanšu atskaitēs un nolietojuma dokumentu ģenerēšanā[cite: 303, 986]."
+      },
+      "priority": {
+        "value": "High",
+        "comment": "Tas ir tiešs stāsta mērķis, tādēļ jebkura novirze tiek uzskatīta par kļūdu[cite: 986]."
+      },
+      "mitigation": "Definēt un apstiprināt robežvērtību testu matricu visiem gada mēnešiem (īpaši februārim bisestgados)[cite: 983]."
+    }
+  ],
+  "updated_risks": [
+    {
+      "id": "R-01",
+      "status": "increased",
+      "reason": "Uzdevuma prasības specifiski norāda uz 31. datuma pārejām, kas palielina nepareizas implementācijas risku robežvērtībās[cite: 974, 989]."
+    },
+    {
+      "id": "R-02",
+      "status": "increased",
+      "reason": "Rekonstrukcijas gadījumā loģika ir sarežģītāka, jo ietver 'atlikušo mēnešu izmaiņu' [cite: 976, 986], kas sistēmā var tikt interpretēta dažādi atkarībā no kalpošanas laika palielinājuma vai samazinājuma[cite: 185, 186, 187]."
+    },
+    {
+      "id": "R-05",
+      "status": "decreased",
+      "reason": "Vides parametrs 'Ekspl. datuma aizpilde PL iegādē' ietekmē lauku 'Ekspluatācijā no' [cite: 75, 987, 988], kas kalpo kā sākumpunkts, taču jaunā loģika fokusējas uz mērķa datuma aprēķinu pēc tam, kad sākuma datums jau ir fiksēts[cite: 986]."
+    },
+    {
+      "id": "R-07",
+      "status": "increased",
+      "reason": "Tā kā prasībās nav minēta politika vēsturiskajiem datiem, pastāv risks, ka esošās kartītes tiks pārrēķinātas nekorekti pēc sistēmas versijas jaunināšanas[cite: 981, 986]."
+    },
+    {
+      "id": "R-10",
+      "status": "resolved",
+      "reason": "Uzdevums skaidri definē, ka aprēķins attiecas arī uz nemateriālo ieguldījumu kartītēm [cite: 985, 986], novēršot sākotnējās bažas par testēšanas fokusa trūkumu[cite: 985]."
+    }
+  ],
+  "summary": {
+    "overall_risk_level": "High",
+    "key_concerns": [
+      "Datuma loģikas maiņa no 'n-1' diena uz 'n' dienas ir fundamentāla izmaiņa, kas tieši ietekmē nolietojuma aprēķinu precizitāti[cite: 986, 988].",
+      "Rekonstrukcijas scenāriji ar atlikušo mēnešu izmaiņām ir augsta riska zona koda sarežģītības dēļ[cite: 976, 986].",
+      "Vēsturisko datu nekonsekvence pēc sistēmas jaunināšanas[cite: 981, 982]."
+    ],
+    "recommendations": [
+      "Nodrošināt, ka datuma aprēķina funkcija ir centralizēta visiem dokumentu veidiem (Iegāde, Nodošana ekspluatācijā, Rekonstrukcija, XLS imports)[cite: 978, 986].",
+      "Pirms izstrādes pabeigšanas saskaņot ar produkta īpašnieku pārejas noteikumus esošajām kartītēm (vai tās tiks pārrēķinātas vai nē)[cite: 982].",
+      "Veikt regresijas testus nolietojuma dokumentu ģenerēšanai visām aprēķina metodēm[cite: 303, 977]."
+    ]
+  }
+}

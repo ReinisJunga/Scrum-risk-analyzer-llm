@@ -1,0 +1,260 @@
+{
+  "new_risks": [
+    {
+      "id": "R-11",
+      "description": "Datuma aprēķina loģika maiņa var izraisīt nekonsekvenci starp dokumentu veidiem",
+      "cause": "Uzdevumā tiek mainīta aprēķina loģika, noņemot '- 1 diena' no formulas. Dažādi dokumentu veidi (NodEksp, PLIE, PLRE, PL ĀB) var tikt apstrādāti nevienveidīgi, ja implementācija nav pilnīga.",
+      "probability": {
+        "value": "High",
+        "comment": "Uzdevumā ir norādīti 5 dažādi dokumentu veidi, kas jāapstrādā. Risks, ka vismaz viens no tiem tiks aizmirsts vai nepareizi implementēts, ir augsts, jo loģika ir sarežģīta un atšķirīga rekonstrukcijai."
+      },
+      "impact": {
+        "value": "High",
+        "comment": "Nekonsekventa aprēķina loģika dažādiem dokumentu veidiem var izraisīt: (1) nepareizus nolietojuma aprēķinus, (2) finanšu pārskatu kļūdas, (3) audita neatbilstības, (4) lietotāju neuzticību sistēmai."
+      },
+      "priority": {
+        "value": "High",
+        "comment": "Kombinējot augstu varbūtību un augstu ietekmi, prioritāte ir augsta. Jānodrošina, ka visi 5 dokumentu veidi tiek apstrādāti vienveidīgi."
+      },
+      "mitigation": "1) Izveidot detalizētu testēšanas matricu, kurā katrs no 5 dokumentu veidiem (NodEksp, PLIE, PLRE, PL ĀB iekļaušana, PL ĀB rekonstrukcija) tiek testēts atsevišķi ar vienādiem testpiemēriem. 2) Implementēt centralizētu datuma aprēķina funkciju, ko izmanto visi dokumentu veidi, lai nodrošinātu vienveidību. 3) Veikt code review, kurā tiek pārbaudīts, ka visi 5 dokumentu veidi izsauc vienu un to pašu aprēķina funkciju. 4) Dokumentēt, kuri dokumentu veidi izmanto jauno loģiku un kuri - veco."
+    },
+    {
+      "id": "R-12",
+      "description": "XLS importa funkcionalitāte var neizmantot jauno aprēķina loģiku rekonstrukcijai",
+      "cause": "Uzdevumā ir norādīts, ka jāpārbauda XLS imports rekonstrukcijai. Risks, ka imports izmanto vecā aprēķina loģiku vai neaizpilda lauku 'Ekspluatācijā līdz' vispār.",
+      "probability": {
+        "value": "Medium",
+        "comment": "XLS imports ir atsevišķa funkcionalitāte, kas var tikt aizmirsta mainot aprēķina loģiku. Varbūtība, ka imports netiek atjaunināts, ir vidēja, jo tas nav galvenais stāsta fokuss."
+      },
+      "impact": {
+        "value": "High",
+        "comment": "Ja XLS imports neaizpilda 'Ekspluatācijā līdz' pareizi, tas var izraisīt: (1) masveida datu ievades kļūdas, (2) nolietojuma aprēķinu neprecizitātes, (3) manuālas korekcijas nepieciešamību, (4) datu integritātes problēmas."
+      },
+      "priority": {
+        "value": "High",
+        "comment": "Lai gan varbūtība ir vidēja, ietekme ir augsta, jo XLS imports var tikt izmantots lielu datu apjomu apstrādei. Prioritāte ir augsta."
+      },
+      "mitigation": "1) Pārbaudīt XLS importa kodu un nodrošināt, ka tas izsauc vienu un to pašu datuma aprēķina funkciju kā citi dokumentu veidi. 2) Izveidot testpiemēru XLS failam ar rekonstrukcijas datiem un pārbaudīt, ka 'Ekspluatācijā līdz' tiek aizpildīts pareizi. 3) Dokumentēt XLS importa atbalstītos laukus un aprēķina loģiku. 4) Pievienot validāciju XLS importā, kas pārbauda, vai aprēķinātais datums ir pareizs."
+    },
+    {
+      "id": "R-13",
+      "description": "Kontroles un vides parametrs 'Ekspl. datuma aizpilde PL iegādē' var izraisīt nekonsekventi aizpildītus datus",
+      "cause": "Parametrs var būt 'Aizpilda, ja tukšs' vai 'Aizpilda vienmēr'. Jaunā aprēķina loģika var neņemt vērā šo parametru, izraisot nekonsekventi aizpildītus datus atkarībā no parametra vērtības.",
+      "probability": {
+        "value": "Medium",
+        "comment": "Parametrs ir norādīts uzdevumā kā jāpārbauda. Varbūtība, ka implementācija neņem vērā parametru, ir vidēja, jo tas ir papildu loģika, kas var tikt aizmirsta."
+      },
+      "impact": {
+        "value": "Medium",
+        "comment": "Nekonsekventa parametra ņemšana vērā var izraisīt: (1) dažādu rezultātu dažādiem lietotājiem atkarībā no parametra vērtības, (2) neskaidru sistēmas uzvedību, (3) manuālas korekcijas nepieciešamību. Ietekme ir vidēja, jo tas ietekmē tikai 'Ekspluatācijā no' lauka aizpildi, nevis 'Ekspluatācijā līdz'."
+      },
+      "priority": {
+        "value": "Medium",
+        "comment": "Kombinējot vidēju varbūtību un vidēju ietekmi, prioritāte ir vidēja. Jānodrošina, ka parametrs tiek ņemts vērā, bet tas nav kritisks."
+      },
+      "mitigation": "1) Testēt abus parametra variantus ('Aizpilda, ja tukšs' un 'Aizpilda vienmēr') ar vienādiem testpiemēriem. 2) Pārbaudīt, ka jaunā aprēķina loģika darbojas pareizi abos gadījumos. 3) Dokumentēt, kā parametrs ietekmē 'Ekspluatācijā no' lauka aizpildi. 4) Pievienot testpiemēru, kurā 'Ekspluatācijā no' lauks ir tukšs un parametrs ir 'Aizpilda, ja tukšs'."
+    },
+    {
+      "id": "R-14",
+      "description": "Manuāli ievadīts datums 'Ekspluatācijā līdz' var tikt pārrakstīts dokumenta izpildes laikā",
+      "cause": "Uzdevumā ir norādīts, ka jāsaglabā iespēja datumu ievadīt manuāli vai atstāt tukšu. Risks, ka jaunā aprēķina loģika vienmēr pārrēķina datumu, neatkarīgi no tā, vai tas bija ievadīts manuāli.",
+      "probability": {
+        "value": "Medium",
+        "comment": "Varbūtība, ka implementācija neņem vērā manuāli ievadītu datumu, ir vidēja. Tas ir bieži sastopama kļūda, kad aprēķina loģika vienmēr pārrēķina vērtības."
+      },
+      "impact": {
+        "value": "High",
+        "comment": "Ja manuāli ievadīts datums tiek pārrakstīts, tas var izraisīt: (1) nolietojuma aprēķinu kļūdas, (2) lietotāju neuzticību sistēmai, (3) manuālas korekcijas nepieciešamību, (4) audita neatbilstības."
+      },
+      "priority": {
+        "value": "High",
+        "comment": "Kombinējot vidēju varbūtību un augstu ietekmi, prioritāte ir augsta. Jānodrošina, ka manuāli ievadīti dati tiek saglabāti."
+      },
+      "mitigation": "1) Implementēt loģiku, kas pārbauda, vai 'Ekspluatācijā līdz' lauks ir tukšs pirms aprēķina. Ja lauks nav tukšs, neveikt aprēķinu. 2) Testēt gadījumu, kad datums ievadīts manuāli, un pārbaudīt, vai tas tiek saglabāts pēc dokumenta izpildes. 3) Pievienot piezīmi vai komentāru, kas norāda, ka datums tika ievadīts manuāli. 4) Dokumentēt, ka manuāli ievadīti dati tiek saglabāti un netiek pārrakstīti."
+    },
+    {
+      "id": "R-15",
+      "description": "Nestandarta datumu robežas (mēneša beigas, 29.02., gada beigas) var izraisīt neeksistējošus datumus",
+      "cause": "Aprēķinot 'norma spēkā no' + 'norma', var rasties neeksistējoši datumi, piemēram, 31.04., 29.02. ne-bisestgadā, 31.06. utt.",
+      "probability": {
+        "value": "High",
+        "comment": "Datuma aprēķins ar mēnešiem un gadiem ir sarežģīts, un nestandarta robežas (31. diena, 29.02.) var izraisīt kļūdas. Varbūtība, ka vismaz viens no šiem gadījumiem netiek pareizi apstrādāts, ir augsta."
+      },
+      "impact": {
+        "value": "High",
+        "comment": "Neeksistējošs datums var izraisīt: (1) sistēmas kļūdu, (2) nolietojuma aprēķinu neprecizitātes, (3) datu integritātes problēmas, (4) lietotāju neuzticību sistēmai."
+      },
+      "priority": {
+        "value": "High",
+        "comment": "Kombinējot augstu varbūtību un augstu ietekmi, prioritāte ir augsta. Jānodrošina, ka datuma aprēķins pareizi apstrādā visas robežvērtības."
+      },
+      "mitigation": "1) Testēt ar visām robežvērtībām: 31.01.+1 mēn.=28./29.02., 31.03.+1 mēn.=30.04., 31.05.+1 mēn.=30.06., 31.08.+1 mēn.=30.09., 31.10.+1 mēn.=30.11., 31.12.+1 mēn.=31.01. (nākamais gads). 2) Testēt 29.02. bisestgadā un ne-bisestgadā. 3) Testēt gada beigas (31.12.+1 gads). 4) Izmantot programmēšanas valodas iebūvētas datuma funkcijas, kas automātiski apstrādā šos gadījumus. 5) Pievienot validāciju, kas pārbauda, vai aprēķinātais datums ir derīgs."
+    },
+    {
+      "id": "R-16",
+      "description": "PL ārpusbilances (ĀB) dokumentu veidi var netikt pilnībā aptverti testēšanā",
+      "cause": "Uzdevumā ir norādīti divi PL ĀB dokumentu veidi: 'PL ĀB iekļaušana ekspluatācijā' un 'PL ĀB rekonstrukcija'. Risks, ka vismaz viens no tiem netiek pareizi testēts vai implementēts.",
+      "probability": {
+        "value": "Medium",
+        "comment": "Ārpusbilances dokumenti ir mazāk bieži izmantoti nekā parastie dokumenti, tāpēc risks, ka tie tiek aizmirsti, ir vidējs. Varbūtība, ka vismaz viens no diviem ĀB dokumentu veidiem netiek pareizi apstrādāts, ir vidēja."
+      },
+      "impact": {
+        "value": "Medium",
+        "comment": "Ja ĀB dokumenti netiek pareizi apstrādāti, tas var izraisīt: (1) ĀB pamatlīdzekļu nolietojuma aprēķinu kļūdas, (2) ĀB uzskaites neprecizitātes, (3) audita neatbilstības ĀB pamatlīdzekļiem. Ietekme ir vidēja, jo ĀB pamatlīdzekļi ir mazāk bieži izmantoti."
+      },
+      "priority": {
+        "value": "Medium",
+        "comment": "Kombinējot vidēju varbūtību un vidēju ietekmi, prioritāte ir vidēja. Jānodrošina, ka ĀB dokumenti tiek pareizi apstrādāti, bet tas nav kritisks."
+      },
+      "mitigation": "1) Identificēt abas ĀB kategorijas: 'PL ĀB iekļaušana ekspluatācijā' un 'PL ĀB rekonstrukcija'. 2) Testēt katru ĀB dokumentu veidu atsevišķi ar vienādiem testpiemēriem kā parastajiem dokumentiem. 3) Pārbaudīt, ka aprēķina loģika darbojas pareizi ĀB dokumentiem. 4) Dokumentēt, kā ĀB dokumenti atšķiras no parastajiem dokumentiem un kā aprēķina loģika tiem tiek pielietota."
+    },
+    {
+      "id": "R-17",
+      "description": "Nemateriālo ieguldījumu (NI) kartītes var netikt pilnībā testētas",
+      "cause": "Uzdevumā ir norādīts, ka aprēķins attiecas uz Nemateriālo ieguldījumu kartītēm, bet testēšana var koncentrēties tikai uz PL kartītēm.",
+      "probability": {
+        "value": "Medium",
+        "comment": "Nemateriālo ieguldījumu kartītes ir līdzīgas PL kartītēm, bet var būt dažas atšķirības. Varbūtība, ka NI kartītes netiek pareizi testētas, ir vidēja."
+      },
+      "impact": {
+        "value": "Medium",
+        "comment": "Ja NI kartītes netiek pareizi apstrādātas, tas var izraisīt: (1) NI nolietojuma aprēķinu kļūdas, (2) NI uzskaites neprecizitātes, (3) audita neatbilstības NI kartītēm. Ietekme ir vidēja, jo NI kartītes ir mazāk bieži izmantots modulis."
+      },
+      "priority": {
+        "value": "Medium",
+        "comment": "Kombinējot vidēju varbūtību un vidēju ietekmi, prioritāte ir vidēja. Jānodrošina, ka NI kartītes tiek pareizi apstrādātas, bet tas nav kritisks."
+      },
+      "mitigation": "1) Iekļaut NI kartītes testēšanas plānā ar vienādiem testpiemēriem kā PL kartītēm. 2) Pārbaudīt, ka aprēķina loģika darbojas pareizi NI kartītēm. 3) Testēt visus 5 dokumentu veidus arī NI kartītēm (NodEksp, PLIE, PLRE, XLS imports, ĀB iekļaušana). 4) Dokumentēt, kā NI kartītes atšķiras no PL kartītēm un kā aprēķina loģika tām tiek pielietota."
+    },
+    {
+      "id": "R-18",
+      "description": "Rekonstrukcijas dokumenta aprēķina loģika ar 'atlikušo mēnešu izmaiņu' var būt nepareiza",
+      "cause": "Rekonstrukcijai aprēķins ir: 'norma spēkā no' + 'norma' + 'atlikušo mēnešu izmaiņa'. Šī loģika ir sarežģītāka nekā citiem dokumentu veidiem, un risks, ka 'atlikušo mēnešu izmaiņa' netiek pareizi aprēķināta, ir augsts.",
+      "probability": {
+        "value": "High",
+        "comment": "Rekonstrukcijas aprēķina loģika ir sarežģīta un atšķirīga no citiem dokumentu veidiem. Varbūtība, ka 'atlikušo mēnešu izmaiņa' netiek pareizi aprēķināta, ir augsta."
+      },
+      "impact": {
+        "value": "High",
+        "comment": "Ja 'atlikušo mēnešu izmaiņa' netiek pareizi aprēķināta, tas var izraisīt: (1) nolietojuma aprēķinu kļūdas rekonstrukcijas gadījumā, (2) finanšu pārskatu neprecizitātes, (3) audita neatbilstības, (4) lietotāju neuzticību sistēmai."
+      },
+      "priority": {
+        "value": "High",
+        "comment": "Kombinējot augstu varbūtību un augstu ietekmi, prioritāte ir augsta. Jānodrošina, ka rekonstrukcijas aprēķina loģika ir pareiza."
+      },
+      "mitigation": "1) Izveidot detalizētu testēšanas matricu rekonstrukcijai ar dažādiem 'atlikušo mēnešu izmaiņu' scenārijiem (pozitīva, negatīva, nulle). 2) Testēt rekonstrukciju ar dažādiem nolietojuma normas veidiem (gadi, mēneši, procenti). 3) Pārbaudīt, ka 'atlikušo mēnešu izmaiņa' tiek pareizi pieskaitīta aprēķinam. 4) Dokumentēt, kā 'atlikušo mēnešu izmaiņa' tiek aprēķināta un kādi ir iespējamie scenāriji."
+    },
+    {
+      "id": "R-19",
+      "description": "Ietekme uz nolietojuma aprēķinu ar dažādām metodēm pēc datuma maiņas",
+      "cause": "Mainoties 'Ekspluatācijā līdz' aprēķina loģikai, var tikt ietekmēts atlikušo mēnešu skaits nolietojuma aprēķinā, īpaši metodēm, kas izmanto atlikušo vērtību (piemēram, lineārā no atlikušās vērtības metode).",
+      "probability": {
+        "value": "High",
+        "comment": "Datuma maiņa var ietekmēt atlikušo mēnešu skaitu, kas tiek izmantots nolietojuma aprēķinā. Varbūtība, ka vismaz viena nolietojuma metode netiek pareizi pārrēķināta, ir augsta."
+      },
+      "impact": {
+        "value": "High",
+        "comment": "Ja nolietojuma aprēķins netiek pareizi pārrēķināts, tas var izraisīt: (1) nolietojuma summu neprecizitātes, (2) finanšu pārskatu kļūdas, (3) audita neatbilstības, (4) nodokļu aprēķinu neprecizitātes."
+      },
+      "priority": {
+        "value": "High",
+        "comment": "Kombinējot augstu varbūtību un augstu ietekmi, prioritāte ir augsta. Jānodrošina, ka nolietojuma aprēķins tiek pareizi pārrēķināts pēc datuma maiņas."
+      },
+      "mitigation": "1) Testēt nolietojuma aprēķinu ar visām nolietojuma metodēm (lineāra, ģeometriskā degresija, aritmētiskā degresija, izstrāde, konstanta summa, vienmērīgā norakstīšana) pēc datuma maiņas. 2) Pārbaudīt, ka atlikušo mēnešu skaits tiek pareizi aprēķināts. 3) Salīdzināt nolietojuma summas pirms un pēc datuma maiņas. 4) Testēt nolietojuma aprēķinu ar dažādiem nolietojuma normas veidiem (gadi, mēneši, procenti)."
+    },
+    {
+      "id": "R-20",
+      "description": "Vēsturisko datu nekonsekvence pēc upgrade uz jauno aprēķina loģiku",
+      "cause": "Mainot aprēķina loģiku, esošajiem PL ar jau aprēķinātiem datumiem var rasties nekonsekvence. Ja sistēma pēc upgrade automātiski pārrēķina esošos datumus, tas var izraisīt neatbilstības vēsturiskajiem datiem.",
+      "probability": {
+        "value": "Medium",
+        "comment": "Varbūtība, ka upgrade izraisa automātisku pārrēķinu, ir vidēja. Tas atkarīgs no implementācijas, bet ir bieži sastopama problēma."
+      },
+      "impact": {
+        "value": "High",
+        "comment": "Ja vēsturisko datu tiek pārrēķināti, tas var izraisīt: (1) neatbilstības vēsturiskajiem pārskatiem, (2) audita problēmas, (3) lietotāju neuzticību sistēmai, (4) nepieciešamību veikt manuālas korekcijas."
+      },
+      "priority": {
+        "value": "High",
+        "comment": "Kombinējot vidēju varbūtību un augstu ietekmi, prioritāte ir augsta. Jānodrošina, ka vēsturisko datu integritāte tiek saglabāta."
+      },
+      "mitigation": "1) Definēt skaidru politiku vēsturiskajiem datiem: vai upgrade pārrēķina esošos datumus vai nē. 2) Pārbaudīt, vai upgrade neiedarbina automātisku pārrēķinu esošajiem PL. 3) Ja pārrēķins ir nepieciešams, dokumentēt, kādi PL tiek pārrēķināti un kādi ir iemesli. 4) Izveidot backup pirms upgrade, lai varētu atjaunot vēsturiskos datus, ja nepieciešams. 5) Testēt upgrade ar vēsturiskajiem datiem un pārbaudīt, ka tie paliek nemainīti."
+    }
+  ],
+  "updated_risks": [
+    {
+      "id": "R-01",
+      "status": "increased",
+      "reason": "Uzdevumā tiek mainīta aprēķina loģika, noņemot '- 1 diena' no formulas. Tas nozīmē, ka datuma aprēķins kļūst vienkāršāks, bet risks, ka kļūda tiek ieviesta, paliek augsts. Jāpārbauda visas robežvērtības un visi 5 dokumentu veidi."
+    },
+    {
+      "id": "R-02",
+      "status": "unchanged",
+      "reason": "Rekonstrukcijas aprēķina loģika joprojām ir sarežģīta ar 'atlikušo mēnešu izmaiņu'. Risks paliek augsts, jo loģika netiek vienkāršota."
+    },
+    {
+      "id": "R-03",
+      "status": "increased",
+      "reason": "Datuma aprēķina loģika maiņa var ietekmēt atlikušo mēnešu skaitu nolietojuma aprēķinā. Risks paliek augsts, jo jāpārbauda nolietojuma aprēķins ar visām metodēm."
+    },
+    {
+      "id": "R-04",
+      "status": "unchanged",
+      "reason": "XLS importa testēšana joprojām ir nepieciešama. Risks paliek vidējs, jo imports ir atsevišķa funkcionalitāte."
+    },
+    {
+      "id": "R-05",
+      "status": "unchanged",
+      "reason": "Kontroles un vides parametrs joprojām ir jāpārbauda. Risks paliek vidējs, jo parametrs var ietekmēt 'Ekspluatācijā no' lauka aizpildi."
+    },
+    {
+      "id": "R-06",
+      "status": "increased",
+      "reason": "Uzdevumā ir norādīts, ka jāsaglabā iespēja datumu ievadīt manuāli. Risks, ka manuāli ievadīts datums tiek pārrakstīts, paliek augsts, jo jānodrošina, ka aprēķina loģika nevienmēr pārrēķina vērtības."
+    },
+    {
+      "id": "R-07",
+      "status": "increased",
+      "reason": "Vēsturisko datu nekonsekvence ir potenciāla problēma pēc upgrade. Risks paliek augsts, jo jānodrošina, ka vēsturisko datu integritāte tiek saglabāta."
+    },
+    {
+      "id": "R-08",
+      "status": "increased",
+      "reason": "Nestandarta datumu robežas joprojām ir risks, jo aprēķins var radīt neeksistējošus datumus. Uzdevumā ir norādīti piemēri (31.03.+1 mēn.=30.04.), kas apstiprina šo risku."
+    },
+    {
+      "id": "R-09",
+      "status": "unchanged",
+      "reason": "PL ĀB dokumentu veidi joprojām ir jāpārbauda. Risks paliek vidējs, jo ĀB dokumenti ir mazāk bieži izmantoti."
+    },
+    {
+      "id": "R-10",
+      "status": "unchanged",
+      "reason": "Nemateriālo ieguldījumu kartītes joprojām ir jāpārbauda. Risks paliek vidējs, jo NI kartītes ir mazāk bieži izmantots modulis."
+    }
+  ],
+  "summary": {
+    "overall_risk_level": "High",
+    "key_concerns": [
+      "Datuma aprēķina loģika maiņa var izraisīt nekonsekvenci starp 5 dažādiem dokumentu veidiem (NodEksp, PLIE, PLRE, PL ĀB iekļaušana, PL ĀB rekonstrukcija), ja implementācija nav pilnīga.",
+      "Nestandarta datumu robežas (31. diena, 29.02., gada beigas) var izraisīt neeksistējošus datumus, kas var izraisīt sistēmas kļūdas.",
+      "Rekonstrukcijas dokumenta aprēķina loģika ar 'atlikušo mēnešu izmaiņu' ir sarežģīta un var tikt nepareizi implementēta.",
+      "XLS importa funkcionalitāte var neizmantot jauno aprēķina loģiku, izraisot masveida datu ievades kļūdas.",
+      "Manuāli ievadīts datums 'Ekspluatācijā līdz' var tikt pārrakstīts dokumenta izpildes laikā, ja aprēķina loģika vienmēr pārrēķina vērtības.",
+      "Vēsturisko datu nekonsekvence pēc upgrade uz jauno aprēķina loģiku var izraisīt audita problēmas.",
+      "Nolietojuma aprēķins ar dažādām metodēm var netikt pareizi pārrēķināts pēc datuma maiņas."
+    ],
+    "recommendations": [
+      "1. TESTĒŠANAS STRATĒĢIJA: Izveidot detalizētu testēšanas matricu, kurā katrs no 5 dokumentu veidiem (NodEksp, PLIE, PLRE, PL ĀB iekļaušana, PL ĀB rekonstrukcija) tiek testēts atsevišķi ar vienādiem testpiemēriem. Iekļaut arī NI kartītes un ĀB kartītes.",
+      "2. ROBEŽVĒRTĪBU TESTĒŠANA: Testēt ar visām robežvērtībām: 31.01.+1 mēn., 31.03.+1 mēn., 31.05.+1 mēn., 31.08.+1 mēn., 31.10.+1 mēn., 31.12.+1 mēn., 29.02. bisestgadā un ne-bisestgadā, gada beigas.",
+      "3. CENTRALIZĒTA DATUMA APRĒĶINA FUNKCIJA: Implementēt centralizētu datuma aprēķina funkciju, ko izmanto visi dokumentu veidi, lai nodrošinātu vienveidību. Veikt code review, kurā tiek pārbaudīts, ka visi 5 dokumentu veidi izsauc vienu un to pašu funkciju.",
+      "4. XLS IMPORTA VALIDĀCIJA: Pārbaudīt XLS importa kodu un nodrošināt, ka tas izsauc vienu un to pašu datuma aprēķina funkciju. Testēt XLS importa scenāriju rekonstrukcijai.",
+      "5. MANUĀLI IEVADĪTU DATU SAGLABĀŠANA: Implementēt loģiku, kas pārbauda, vai 'Ekspluatācijā līdz' lauks ir tukšs pirms aprēķina. Ja lauks nav tukšs, neveikt aprēķinu. Testēt gadījumu, kad datums ievadīts manuāli.",
+      "6. KONTROLES UN VIDES PARAMETRA PĀRBAUDE: Testēt abus parametra variantus ('Aizpilda, ja tukšs' un 'Aizpilda vienmēr') ar vienādiem testpiemēriem.",
+      "7. NOLIETOJUMA APRĒĶINA PĀRBAUDE: Testēt nolietojuma aprēķinu ar visām nolietojuma metodēm (lineāra, ģeometriskā degresija, aritmētiskā degresija, izstrāde, konstanta summa, vienmērīgā norakstīšana) pēc datuma maiņas.",
+      "8. VĒSTURISKO DATU POLITIKA: Definēt skaidru politiku vēsturiskajiem datiem: vai upgrade pārrēķina esošos datumus vai nē. Pārbaudīt, vai upgrade neiedarbina automātisku pārrēķinu.",
+      "9. DOKUMENTĀCIJA: Dokumentēt, kuri dokumentu veidi izmanto jauno loģiku, kā parametrs ietekmē aprēķinu, un kādi ir iespējamie scenāriji.",
+      "10. REGRESSION TESTĒŠANA: Veikt regression testēšanu, lai pārbaudītu, ka jaunā aprēķina loģika neietekmē citus sistēmas komponentus."
+    ]
+  }
+}

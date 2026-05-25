@@ -1,0 +1,106 @@
+{
+  "new_risks": [
+    {
+      "id": "NR-01",
+      "description": "Atlikušo mēnešu aprēķina kļūda rekonstrukcijas dokumentā pēc jaunās loģikas, kas izraisa nepareizu nolietojuma summu lineārajai metodei no atlikušās vērtības.",
+      "cause": "Rekonstrukcijas dokumentā 'Ekspluatācijā līdz' aprēķina loģika mainās no 'norma spēkā no + norma + atlikušo mēnešu izmaiņa - 1 diena' uz 'norma spēkā no + norma + atlikušo mēnešu izmaiņa'. Atlikušo mēnešu skaits nolietojuma dokumentam tiek aprēķināts no šī datuma. Jaunā loģika var radīt 1 dienas nobīdi atlikušo mēnešu skaitā, kas lineārajai metodei no atlikušās vērtības (R-03) rada nepareizu mēneša nolietojuma summu.",
+      "probability": {
+        "value": "High",
+        "comment": "R-02 (iespējamība 4/5) jau identificē rekonstrukcijas loģiku kā augsta riska. Atlikušo mēnešu izmaiņa ir papildu sarežģījums, kas nav pilnībā aptverts testa piemēros (stāstā doti tikai iegādes piemēri, nevis rekonstrukcijai)."
+      },
+      "impact": {
+        "value": "High",
+        "comment": "Nepareizs nolietojuma aprēķins ietekmē finanšu pārskatus, pamatlīdzekļu atlikušo vērtību un var prasīt korekcijas jau izpildītos dokumentos. R-03 ietekme novērtēta kā 5/5."
+      },
+      "priority": {
+        "value": "High",
+        "comment": "Iespējamība augsta (netestēts rekonstrukcijas scenārijs ar atlikušo mēnešu izmaiņu) un ietekme augsta (finanšu datu korektūra)."
+      },
+      "mitigation": "Pirms koda merge, programmētājam 2 jāizveido automatizēti testi rekonstrukcijas dokumentam ar vismaz 3 atlikušo mēnešu izmaiņas variantiem (palielinājums, samazinājums, bez izmaiņām). Katram variantam jāsalīdzina aprēķinātais 'Ekspluatācijā līdz' ar sagaidāmo vērtību un jāpārbauda, ka nolietojuma dokumenta mēneša summa pirms un pēc rekonstrukcijas ir korekta (izmanto R-03 testa piemērus)."
+    },
+    {
+      "id": "NR-02",
+      "description": "Manuāli ievadīts 'Ekspluatācijā līdz' datums tiek pārrakstīts, atkārtoti izpildot dokumentu (piem., Nodošana ekspluatācijā pēc saglabāšanas).",
+      "cause": "Stāsta prasība: 'Jāsaglabā iespējas datumu ievadīt manuāli vai atstāt tukšu.' R-06 identificē šo risku. Tomēr jaunā loģika tiks izpildīta katru reizi, kad dokuments tiek izpildīts (vai pārrēķināts). Ja lietotājs ir manuāli ievadījis datumu un pēc tam atkārtoti izpilda dokumentu (piem., pievieno vēl vienu rindu), pastāv risks, ka manuālā vērtība tiks pārrakstīta ar aprēķināto vērtību.",
+      "probability": {
+        "value": "Medium",
+        "comment": "R-06 (3/5) – risks ir atzīts. Tomēr stāstā nav precizēts, kādā brīdī (pirmajā izpildē, atkārtotā izpildē, rindas pievienošanā) manuālā vērtība tiek aizsargāta. Atkārtota izpilde ir izplatīts lietotāja scenārijs."
+      },
+      "impact": {
+        "value": "Medium",
+        "comment": "Lietotāja manuāli ievadīts datums (piem., atkāpe no standarta aprēķina) tiks zaudēts, radot nepareizu ekspluatācijas perioda beigu datumu. Ietekme ir vidēja, jo datumu var atjaunot, bet tas rada neērtības un iespējamās kļūdas."
+      },
+      "priority": {
+        "value": "Medium",
+        "comment": "Vidēja varbūtība un vidēja ietekme. Risks ir jārisina, lai izpildītu stāsta prasību."
+      },
+      "mitigation": "Testētājam 1 jāizstrādā testa scenārijs: 1) Izveidot Nodošanas ekspluatācijā dokumentu ar 2 PL. 2) Pirmajam PL manuāli ievadīt 'Ekspluatācijā līdz'. 3) Izpildīt dokumentu. 4) Pievienot trešo PL un vēlreiz izpildīt dokumentu. 5) Pārbaudīt, ka pirmā PL manuālais datums nav mainījies. Programmētājam 2 jāimplementē loģika, kas aprēķina datumu TIKAI tad, ja lauks ir tukšs (ievērojot arī vides parametru no R-05)."
+    },
+    {
+      "id": "NR-03",
+      "description": "XLS imports rekonstrukcijai neizmanto jauno 'Ekspluatācijā līdz' aprēķina loģiku, bet aprēķina pēc vecās formulas, radot nekonsistenci starp manuāli un ar importu veidotiem dokumentiem.",
+      "cause": "R-04 identificē risku, ka XLS imports neizmanto jauno loģiku. Stāsta prasību 4. punktā teikts: 'Jāpārbauda vai importējot ar xls arī aizpildās \"Eksplutācijā līdz\" (iespējams rekonstrukcijai)'. Tomēr nav norādīts, vai importa procesā tiek izsaukta tā pati aprēķina funkcija kā manuālajā dokumentu ievadē, vai arī tiek izmantots atsevišķs, iespējams, novecojis kods.",
+      "probability": {
+        "value": "Medium",
+        "comment": "R-04 (3/5) – risks ir atzīts kā vidējs. Importa funkcionalitāte bieži tiek izstrādāta atsevišķi un var netikt atjaunināta līdz ar galveno loģiku, īpaši, ja stāstā tas ir tikai 'jāpārbauda', nevis 'jāizmanto tā pati funkcija'."
+      },
+      "impact": {
+        "value": "Medium",
+        "comment": "Nekonsistence starp manuāliem un importētiem rekonstrukcijas dokumentiem rada apjukumu un iespējamas kļūdas. Ietekme ir vidēja, jo importu izmanto masveida datu apstrādei, kur kļūdas var pavairoties."
+      },
+      "priority": {
+        "value": "Medium",
+        "comment": "Vidēja varbūtība, vidēja ietekme. Nepieciešama pārbaude un, iespējams, koda izmaiņas."
+      },
+      "mitigation": "Programmētājam 2 jānodrošina, ka XLS importa process rekonstrukcijai izsauc CENTRĀLU aprēķina funkciju (nevis dublētu kodu). Testētājam 1 jāizveido testa fails ar 3 rekonstrukcijas rindām, jāimportē un jāsalīdzina 'Ekspluatācijā līdz' vērtības ar manuāli izveidotu dokumentu ar tādiem pašiem datiem."
+    }
+  ],
+  "updated_risks": [
+    {
+      "id": "R-01",
+      "status": "increased",
+      "reason": "Stāstā ir doti tikai 3 datuma aprēķina piemēri (31.03+1 mēnesis, 30.04+1 mēnesis, 15.03+1 mēnesis) un 5 gada piemēri. Nav piemēru ar mēneša beigām (31.01+1 mēn.), garo gadu (28.02+1 mēn. garajā/parastajā gadā) vai gada beigām (31.12+1 gads). R-08 (iespējamība 4/5) ietekme 4/4) palielinās, jo stāsta testa piemēri ir nepilnīgi, atstājot robežgadījumus neaptvertus."
+    },
+    {
+      "id": "R-02",
+      "status": "increased",
+      "reason": "Stāstā ir detalizēti aprakstīti tikai iegādes datuma piemēri (31.03, 30.04, 15.03). Rekonstrukcijas aprēķinam (norma spēkā no + norma + atlikušo mēnešu izmaiņa) NAV doti NEVIENS testa piemērs. Tas padara R-02 vēl aktuālāku, jo izstrādātājam nav skaidru robežvērtību, ko pārbaudīt, un risks tiek palielināts."
+    },
+    {
+      "id": "R-07",
+      "status": "increased",
+      "reason": "Stāsta aprakstā NAV minēta nekāda politika vai prasība attiecībā uz vēsturiskajiem datiem pēc upgrade. R-07 jau ir identificēts kā augsta riska (3/5, 5/5). Tā kā stāsta prasībās šis aspekts nav aptverts, risks palielinās – pastāv iespēja, ka pēc upgrade esošajām PL kartītēm tiks pārrēķināts 'Ekspluatācijā līdz', radot nekonsistenci ar jau aprēķināto nolietojumu."
+    },
+    {
+      "id": "R-03",
+      "status": "unchanged",
+      "reason": "R-03 joprojām ir aktuāls, jo nolietojuma aprēķins ir atkarīgs no 'Ekspluatācijā līdz' datuma. Jaunā loģika (bez -1 dienas) pagarinās ekspluatācijas periodu, kas ietekmēs atlikušo mēnešu skaitu un līdz ar to arī nolietojuma summas, īpaši lineārajai metodei no atlikušās vērtības. Riska apjoms nemainās bez papildu informācijas."
+    },
+    {
+      "id": "R-05",
+      "status": "unchanged",
+      "reason": "Stāstā ir norādīts: 'Jāņem vērā, ka ir kontroles un vides parametrs... Ietekmei nevajadzētu būt, bet testējot jāpārbauda.' R-05 joprojām ir aktuāls, jo pastāv risks, ka jaunā loģika ignorē šo parametru, īpaši, ja parametrs ir 'Aizpilda vienmēr' – tad jaunajai loģikai vajadzētu pārrakstīt pat manuāli ievadītu datumu (pretēji NR-02). Nepieciešama pārbaude."
+    },
+    {
+      "id": "R-06",
+      "status": "unchanged",
+      "reason": "R-06 joprojām ir aktuāls un ir tieši saistīts ar NR-02. Stāsta prasība saglabāt manuālas ievades iespēju ir skaidra, bet implementācijas detaļas (kad tieši aprēķināt, kad ne) nav definētas, tāpēc risks paliek nemainīgs."
+    }
+  ],
+  "summary": {
+    "overall_risk_level": "High",
+    "key_concerns": [
+      "Stāstā nav neviena testa piemēra rekonstrukcijas dokumenta aprēķinam (R-02, NR-01), kas ir sarežģītākais scenārijs ar atlikušo mēnešu izmaiņu.",
+      "Robežvērtību testa piemēri ir nepilnīgi (tikai 3 mēnešu piemēri, nav mēneša beigu, garā gada, gada beigu), kas palielina R-01 un R-08 risku.",
+      "Vēsturisko datu politika pēc upgrade nav definēta stāstā (R-07), kas var radīt nekonsistenci datubāzē pēc izlaišanas.",
+      "XLS importa un manuālās ievades konsekvence (R-04, NR-03) nav skaidri definēta – vai izmantot vienu un to pašu funkciju.",
+      "Manuālās ievades aizsardzības mehānisms pret pārrakstīšanu (R-06, NR-02) nav specifiski aprakstīts – tikai vispārīga prasība."
+    ],
+    "recommendations": [
+      "Produkta īpašniekam 1 jāpapildina stāsta prasības ar: (a) testa piemēriem rekonstrukcijas dokumentam (3 varianti ar atlikušo mēnešu izmaiņu +0, +12, -6), (b) robežvērtību piemēriem (31.01.+1 mēn., 28.02.+1 mēn. garajā/parastajā gadā, 31.12.+1 gads), (c) skaidru definīciju, kā rīkoties ar vēsturiskajiem datiem (vai pārrēķināt, vai nē, un kā).",
+      "Programmētājam 2 pirms merge jāizveido automatizētie testi, kas aptver: (a) visus 5 dokumentu pamatveidus (NodEksp, PLIE, PLRE, PL ĀB iekļaušana ekspluatācijā, PL ĀB rekonstrukcija), (b) abus vides parametra variantus (R-05), (c) manuālās ievades aizsardzību (NR-02).",
+      "Testētājam 1 testēšanas plānā jāiekļauj: (a) XLS importa tests rekonstrukcijai, kas salīdzina ar manuālu dokumentu (NR-03), (b) nolietojuma aprēķina tests pēc 'Ekspluatācijā līdz' maiņas visām nolietojuma metodēm (R-03), (c) tests, kurā secīgi izpilda vairākus dokumentus vienai PL kartītei (iegāde -> rekonstrukcija -> nodošana ekspluatācijā), lai pārbaudītu datuma korektumu visā dzīves ciklā.",
+      "Produkta īpašniekam 1 jādefinē upgrade politika vēsturiskajiem datiem (R-07) – vai palaist migrācijas skriptu, kas pārrēķina 'Ekspluatācijā līdz' visām esošajām kartītēm (un tad jāpārrēķina nolietojums), vai atstāt esošos datus nemainītus un piemērot jauno loģiku tikai jauniem dokumentiem."
+    ]
+  }
+}

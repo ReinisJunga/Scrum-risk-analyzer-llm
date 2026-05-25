@@ -1,0 +1,161 @@
+{
+  "new_risks": [
+    {
+      "id": "R-11",
+      "description": "Datuma robežgadījumu apstrāde bez '-1 diena' var radīt neatbilstošus gala datumus",
+      "cause": "Mainot loģiku (noņemot -1 diena), netiek korekti apstrādāti mēnešu beigu gadījumi (piem., 31. datumi)",
+      "probability": {
+        "value": "Medium",
+        "comment": "Ir definēti daži piemēri, bet ne visi iespējamie robežgadījumi (piem., 31.08 + 6 mēneši)"
+      },
+      "impact": {
+        "value": "High",
+        "comment": "Nepareizs 'Ekspluatācijā līdz' datums ietekmē nolietojuma aprēķinus un finanšu atskaites"
+      },
+      "priority": {
+        "value": "High",
+        "comment": "Tieša ietekme uz finanšu datu korektumu vairākos procesos"
+      },
+      "mitigation": "Paplašināt testu kopu ar visiem mēnešu garumiem un kombinācijām (28/29/30/31 dienas), iekļaut automatizētus testus datumu aprēķinam"
+    },
+    {
+      "id": "R-12",
+      "description": "Atšķirīga loģikas realizācija starp dokumentu tipiem",
+      "cause": "Aprēķins tiek izmantots vairākos dokumentu pamatveidos, bet var tikt implementēts atsevišķi katrā",
+      "probability": {
+        "value": "Medium",
+        "comment": "Daudz dokumentu tipu (Iegāde, NodEksp, PLRE, PL ĀB) palielina nekonsekventas implementācijas risku"
+      },
+      "impact": {
+        "value": "High",
+        "comment": "Vienam un tam pašam PL var veidoties atšķirīgi datumi atkarībā no dokumenta veida"
+      },
+      "priority": {
+        "value": "High",
+        "comment": "Nekonsekvence sistēmā ir grūti pamanāma un rada datu uzticamības risku"
+      },
+      "mitigation": "Centralizēt aprēķina funkciju vienā servisā un izmantot to visos dokumentu tipos"
+    },
+    {
+      "id": "R-13",
+      "description": "XLS importa scenārijs neizmanto jauno aprēķina loģiku visos gadījumos",
+      "cause": "Imports var apiet biznesa loģiku vai izmantot vecu funkciju",
+      "probability": {
+        "value": "Medium",
+        "comment": "Jau identificēts kā pārbaudāms, bet bieži šādi scenāriji tiek nepilnīgi nosekti"
+      },
+      "impact": {
+        "value": "Medium",
+        "comment": "Ietekme lokalizēta uz importētajiem datiem, bet var radīt datu nekonsekvenci"
+      },
+      "priority": {
+        "value": "Medium",
+        "comment": "Nav kritisks visiem lietotājiem, bet būtisks datu kvalitātei"
+      },
+      "mitigation": "Pievienot integrācijas testus XLS importam un validāciju pēc importa (salīdzināt ar manuālu ievadi)"
+    },
+    {
+      "id": "R-14",
+      "description": "Manuālās ievades prioritāte netiek konsekventi ievērota visos dokumentos",
+      "cause": "Dažādos dokumentos var atšķirties loģika, kad tiek pārrakstīts manuāli ievadīts datums",
+      "probability": {
+        "value": "Medium",
+        "comment": "Jau identificēts kā prasība, bet vairāku dokumentu dēļ palielinās kļūdas iespēja"
+      },
+      "impact": {
+        "value": "Medium",
+        "comment": "Var radīt lietotāju neuzticību sistēmai un datu korekcijas nepieciešamību"
+      },
+      "priority": {
+        "value": "Medium",
+        "comment": "Svarīgi lietojamības un datu precizitātes ziņā"
+      },
+      "mitigation": "Definēt vienotu noteikumu (manual override) un pārbaudīt visos dokumentu veidos ar automatizētiem testiem"
+    },
+    {
+      "id": "R-15",
+      "description": "PL ĀB dokumentu abu kategoriju nepilnīga loģikas piemērošana",
+      "cause": "Ir divi apakšveidi (ĀB rekonstrukcija un iekļaušana ekspluatācijā), kas var netikt vienādi apstrādāti",
+      "probability": {
+        "value": "Low",
+        "comment": "Identificēts prasībās, bet joprojām pastāv izlaides risks"
+      },
+      "impact": {
+        "value": "Medium",
+        "comment": "Ietekmē specifisku datu apgabalu (ārpusbilances PL), bet var radīt nekonsekvenci"
+      },
+      "priority": {
+        "value": "Low",
+        "comment": "Ierobežota ietekmes zona"
+      },
+      "mitigation": "Izveidot atsevišķus testus katrai ĀB kategorijai un validēt rezultātus pret vienotu aprēķinu funkciju"
+    }
+  ],
+  "updated_risks": [
+    {
+      "id": "R-01",
+      "status": "increased",
+      "reason": "Izmaiņas noņem '-1 diena', kas būtiski maina aprēķina loģiku un palielina kļūdas iespējamību robežgadījumos"
+    },
+    {
+      "id": "R-02",
+      "status": "unchanged",
+      "reason": "Rekonstrukcijas loģika joprojām sarežģītāka un saglabā augstu risku"
+    },
+    {
+      "id": "R-03",
+      "status": "increased",
+      "reason": "Izmaiņas tieši ietekmē datumu, kas tiek izmantots nolietojuma aprēķinos"
+    },
+    {
+      "id": "R-04",
+      "status": "unchanged",
+      "reason": "XLS importa risks paliek aktuāls bez būtiskām izmaiņām"
+    },
+    {
+      "id": "R-05",
+      "status": "unchanged",
+      "reason": "Nav tiešas izmaiņas šajā parametrā, bet joprojām jāpārbauda"
+    },
+    {
+      "id": "R-06",
+      "status": "increased",
+      "reason": "Jauna loģika var biežāk pārrakstīt datumu, ja netiek korekti kontrolēta manuālā ievade"
+    },
+    {
+      "id": "R-07",
+      "status": "increased",
+      "reason": "Loģikas maiņa palielina risku nekonsekvencei starp vecajiem un jaunajiem datiem"
+    },
+    {
+      "id": "R-08",
+      "status": "increased",
+      "reason": "Robežgadījumi kļūst vēl kritiskāki bez '-1 diena' korekcijas"
+    },
+    {
+      "id": "R-09",
+      "status": "unchanged",
+      "reason": "Apjoms nemainās, bet joprojām nepieciešama pilna pārbaude"
+    },
+    {
+      "id": "R-10",
+      "status": "unchanged",
+      "reason": "Nemateriālo ieguldījumu risks saglabājas bez papildu izmaiņām"
+    }
+  ],
+  "summary": {
+    "overall_risk_level": "High",
+    "key_concerns": [
+      "Datuma aprēķina loģikas maiņa ietekmē vairākus kritiskus procesus (nolietojums, kartītes)",
+      "Robežgadījumu (datumu) apstrāde bez '-1 diena' palielina kļūdu risku",
+      "Nekonsekventa implementācija starp dažādiem dokumentu tipiem"
+    ],
+    "recommendations": [
+      "Centralizēt datuma aprēķina loģiku vienā funkcijā",
+      "Izveidot automatizētus testus visiem dokumentu veidiem un datumu robežgadījumiem",
+      "Veikt regresijas testēšanu nolietojuma aprēķiniem visām metodēm",
+      "Definēt skaidru uzvedību vēsturiskajiem datiem (vai netiek pārrēķināti)",
+      "Iekļaut XLS importa un manuālās ievades scenārijus obligātajā testu komplektā"
+    ]
+  }
+}
