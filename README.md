@@ -1,11 +1,11 @@
 # scrum-risk-analyzer
 
-Tool was made as part of a bachelor's thesis.
+Tool was made as part of a bachelor's thesis.  
 A web-based tool for AI-assisted risk analysis of Scrum user stories. The tool uses a configurable LLM to identify new risks, evaluate changes to existing risks, and suggest mitigation strategies — all within the context of a project's documentation and risk register.
 
 ## structure
 
-Prototype folder - contains full codebase for scrum risk anaylzer
+Prototype folder - contains full codebase for scrum risk anaylzer  
 Experiment data folder - contains all bachleror thesis input data, experiment result data
 
 ## Features
